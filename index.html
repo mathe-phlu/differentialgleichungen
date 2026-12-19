@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Material · Differentialgleichungen</title>
+<link rel="stylesheet" href="gemeinsam/dg.css">
+<style>
+:root {
+  --weg: #94743A; --weg-tief: #6E5527; --weg-hell: #F5EFE4; --weg-rand: #E3D6BF;
+  --gV: #EFE2C3; --gT: #E2D2BD; --gE: #DCCBB4; --gL: #DCD9D3;
+  --gVt: #6F5A2C; --gTt: #664D33; --gEt: #634B33; --gLt: #4F4B43;
+}
+html { font-size: 16px; }
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; }
+.kopf { flex: none; }
+.kopf .wimmel { width: 13rem; margin-right: -6rem; background-size: 100% auto; background-position: center 45%; }
+.kopf nav a.platzhalter { pointer-events: none; }
+main { flex: 1; min-height: 0; width: 100%; max-width: 78rem; margin: 0 auto; padding: .8rem 1.5rem;
+  display: grid; grid-template-columns: auto minmax(22rem, 1fr); grid-template-rows: minmax(0, 1fr); gap: 1.2rem; }
+main > .gelaende { height: 100%; aspect-ratio: 1200 / 1000; max-width: calc(min(100vw, 78rem) - 26.2rem); padding: .4rem; display: flex; }
+#karte { flex: 1; min-height: 0; width: 100%; height: 100%; display: block; }
+@media (max-width: 62rem), (max-height: 36rem) {
+  html, body { height: auto; } main { grid-template-columns: 1fr; } main > .gelaende { height: auto; max-width: none; } #karte { height: auto; } }
+#karte .knoten { cursor: pointer; }
+#karte .knoten circle.ring { fill: #fff; stroke-width: 5; }
+#karte .knoten:hover circle.ring, #karte .knoten:focus circle.ring { fill: var(--weg-hell); stroke-width: 7; }
+#karte .knoten:focus { outline: none; }
+#karte .nr { font: 700 30px var(--hand); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+#karte .ic { font-family: "FA"; font-weight: 900; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+#karte .name { font: 700 28px var(--hand); dominant-baseline: central; }
+#karte .name.klein { font-size: 24px; }
+#karte .name.ziel { font-size: 34px; }
+#karte .knoten:hover circle.ring[fill]:not([fill="#fff"]) { stroke-width: 7; }
+#karte .unter { font: 400 17px var(--text); fill: var(--grau); dominant-baseline: central; }
+#karte .knoten.jetzt circle.puls, #karte .knoten.jetzt rect.puls { fill: none; stroke: var(--weg); stroke-width: 4; opacity: .9; animation: puls 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes puls { from { transform: scale(1); opacity: .9 } to { transform: scale(1.6); opacity: 0 } }
+#karte .knoten circle.puls, #karte .knoten rect.puls { fill: none; }
+#karte .huette:hover rect.dach { fill: var(--weg-tief); }
+#karte .berg { transition: opacity .2s; }
+#karte .flname { font: 700 30px var(--hand); opacity: .9; }
+#karte .mittag { font: 400 16px var(--text); fill: var(--grau); }
+#karte .etname { font: 500 17px var(--text); dominant-baseline: central; }
+#karte .hname { font: 500 17px var(--text); fill: var(--tinte); dominant-baseline: central; }
+#karte .hklein { font: 400 14px var(--text); fill: var(--grau); dominant-baseline: central; }
+.rand { display: flex; flex-direction: column; gap: .75rem; min-height: 0; max-width: 30rem; }
+.rand .kasten { background: #fff; border: 1px solid #E2DED6; border-radius: .5rem; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.rand h3 { margin: 0; font: 700 1.4rem/1 var(--hand); background: var(--weg-tief); color: #fff; padding: .5rem .8rem .45rem; display: flex; align-items: center; gap: .5rem; }
+.rand h3 .fa { font-size: 1rem; color: #fff; }
+.rand .inhalt { padding: .55rem .7rem .6rem; }
+.tag-kopf .wann { flex: 1; display: flex; align-items: baseline; gap: .5rem; }
+.tag-kopf .wann span { font: 400 .78rem var(--text); opacity: .85; }
+.tag-kopf button { border: 1px solid rgba(255,255,255,.6); background: transparent; color: #fff; width: 1.7rem; height: 1.7rem; font-size: 1rem; cursor: pointer; padding: 0; border-radius: 2px; }
+.tag-kopf button:hover:not(:disabled) { background: rgba(255,255,255,.2); }
+.tag-kopf button:disabled { opacity: .35; cursor: default; }
+.wannzeile { display: flex; justify-content: space-between; align-items: center; font-size: .8rem; color: var(--grau); margin-bottom: .2rem; }
+.variante { font: 400 .76rem var(--text); color: var(--weg-tief); background: #fff; border: 1px solid var(--weg-rand); padding: .1rem .3rem; border-radius: 2px; cursor: pointer; }
+.variante option { color: var(--tinte); }
+.block { font: 700 1.15rem/1 var(--hand); color: var(--weg-tief); margin: .2rem 0 .35rem; }
+.block + .zeilen { margin-bottom: .8rem; }
+.tagfrage { border-left: 3px solid var(--weg); padding: .1rem 0 .15rem .6rem; margin: .35rem 0 .7rem; font-size: .95rem; line-height: 1.35; color: var(--tinte); }
+.tagfrage small { display: block; font-size: .68rem; letter-spacing: .05em; text-transform: uppercase; color: var(--grau); }
+.spalten > div.blass, .spalten .zl.blass { opacity: .35; }
+.spalten { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0 .7rem; }
+.spalten .zeilen { align-items: stretch; gap: .3rem; }
+.spalten .zl.kurz { display: flex; width: 100%; border: 1px solid var(--weg-rand); background: #fff; padding: .3rem .45rem; border-radius: 3px; box-shadow: 0 1px 2px rgba(60,40,10,.08); }
+.spalten .zl.kurz:hover { border-color: var(--weg); background: var(--weg-hell); }
+.spalten .zl.kurz { height: 2.45rem; padding: 0 .45rem; }
+.spalten .zl .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spalten .zl .t { overflow: hidden; }
+.spalten .zl.stark { border-left: 5px solid var(--gt, var(--weg)); }
+.spalten .zl.stark .n { font-size: 1.1rem; }
+.spalten .zl.et .n { font: 500 .82rem/1.15 var(--text); white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.spalten .zl.mittel { border-style: dashed; border-color: var(--weg); }
+.spalten .zl.mittel .n { font-size: 1.12rem; }
+.spalten .zl.leise { background: #F6F3EC; border-color: transparent; box-shadow: none; }
+.spalten .zl.leise .n { font-size: 1.05rem; }
+.zeilen { display: flex; flex-direction: column; align-items: flex-start; gap: .05rem; }
+.zeilen .sep { color: var(--grau); font-size: .9rem; }
+.zl.kurz { display: inline-flex; width: auto; padding: .05rem .25rem; gap: .3rem; }
+.zl.kurz .n { font-size: 1.2rem; }
+.zl.kurz .k { width: 1.45rem; height: 1.45rem; font-size: .85rem; border-width: 2px; }
+.zl.kurz .k.fa { font-size: .65rem; }
+.zl.stark .n { font-size: 1.32rem; color: var(--tinte); }
+.zl.stark .k { width: 1.65rem; height: 1.65rem; border-width: 3px; }
+.zl.mittel .n { font-size: 1.15rem; color: var(--weg-tief); }
+.zl.leise .n { font-size: 1rem; font-weight: 400; color: var(--grau); }
+.zl.leise .k { width: 1.2rem; height: 1.2rem; border-width: 1.5px; opacity: .7; }
+.zl.leise .k.fa { font-size: .55rem; }
+.zl { display: flex; gap: .6rem; align-items: center; width: 100%; text-align: left; border: 0; background: none; padding: .2rem .3rem; cursor: pointer; font: inherit; color: inherit; border-radius: 3px; }
+.zl:hover { background: var(--weg-hell); }
+.zl .k { flex: none; width: 1.9rem; height: 1.9rem; border-radius: 50%; border: 3px solid var(--gt, var(--weg)); display: grid; place-items: center; font: 700 1.05rem var(--hand); background: var(--gf, #fff); color: var(--gt, var(--tinte)); }
+.zl .k.fa { font-family: "FA"; font-size: .8rem; font-weight: 900; border-width: 2px; }
+.zl .k.gestr { border-style: dashed; }
+.zl .k.voll { background: var(--weg-tief); color: #fff; border-color: var(--weg-tief); }
+.zl .t { min-width: 0; }
+.zl .n { display: block; font: 700 1.25rem/1.05 var(--hand); color: var(--tinte); }
+.zl .f { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .76rem; color: var(--grau); line-height: 1.3; }
+.hinweis { font-size: .76rem; color: var(--grau); margin: .2rem 0 0; line-height: 1.35; }
+.platzhalter { opacity: .55; pointer-events: none; }
+.wf .wf-hinweis { margin: 0 0 .35rem; font-size: .78rem; line-height: 1.35; color: var(--grau); }
+.wf .zeile { display: flex; align-items: center; gap: .45rem; }
+.wf .zeile .was { flex: 1; font-size: .88rem; line-height: 1.25; }
+.wf .zeile .was b { font: 700 1.2rem/1 var(--hand); color: var(--weg-tief); }
+.wf .zeile .was .stand { display: block; font-size: .72rem; color: var(--grau); }
+.wf .zeile a { display: flex; align-items: center; gap: .35rem; text-decoration: none; font-size: .82rem; padding: .3rem .55rem; background: var(--weg); color: #fff; white-space: nowrap; }
+.wf .zeile a.zweit { background: #fff; color: var(--weg-tief); border: 1px solid var(--weg); }
+dialog { border: 0; padding: 0; width: min(34rem, 94vw); box-shadow: 0 1rem 3rem rgba(40, 30, 15, .35); border-radius: 2px; }
+dialog::backdrop { background: rgba(40, 30, 15, .35); }
+.dk { padding: 1rem 1.2rem .8rem; border-bottom: 3px solid var(--weg); position: relative; }
+.dk .sub { font-size: .8rem; color: var(--grau); }
+.dk h3 { margin: .1rem 0; font: 700 2rem/1.05 var(--hand); color: var(--weg-tief); }
+.dk .frage { font-size: 1.02rem; }
+.dk .zu { position: absolute; right: .8rem; top: .6rem; border: 0; background: none; font-size: 1.5rem; cursor: pointer; color: var(--grau); }
+.db { padding: .9rem 1.2rem 1.1rem; font-size: .9rem; }
+.db p { margin: 0 0 .5rem; }
+.db .adr { font: 400 .8rem ui-monospace, Menlo, monospace; color: var(--grau); }
+.db ul { margin: .2rem 0 .6rem; padding-left: 1.2rem; }
+.db ul a { color: var(--weg-tief); cursor: pointer; }
+</style>
+</head>
+<body>
+
+<header class="kopf schmal">
+  <div class="innen">
+    <span class="wimmel" aria-hidden="true"></span>
+    <div class="titel-k">
+      <div class="modul">MA02.03 · Frühjahrssemester 2027</div>
+      <h1>Differentialgleichungen</h1>
+    </div>
+    <nav aria-label="Nachschlagen">
+      <a href="#" class="platzhalter" title="folgt"><span class="fa">&#xf14e;</span>So wandern Sie</a>
+      <a href="#" class="platzhalter" title="folgt"><span class="fa">&#xf6ec;</span>Ausrüstung</a>
+      <a href="#" class="platzhalter" title="folgt"><span class="fa">&#xf3c5;</span>Ortslexikon</a>
+      <a href="#" class="platzhalter" title="folgt"><span class="fa">&#xf015;</span>Navigation</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="flaeche gelaende" aria-label="Das Gelände">
+    <svg id="karte" viewBox="0 0 1200 1000" role="img" aria-label="Hüttentour: vier Tage, je eine Frage, mit Wanderungen und Hütten"></svg>
+  </section>
+
+  <aside class="rand">
+    <section class="kasten tag" aria-labelledby="t-titel">
+      <h3 class="tag-kopf"><span class="fa">&#xf073;</span><span class="wann"><b id="t-titel">Station 1</b></span>
+        <button id="t-zurueck" aria-label="Tag vorher">‹</button><button id="t-vor" aria-label="Tag danach">›</button></h3>
+      <div class="inhalt">
+        <div class="wannzeile"><span id="t-daten"></span>
+          <select class="variante" id="fahrplan" aria-label="Fahrplan"><option value="block">Blockwoche</option><option value="entzerrt">entzerrt</option><option value="hybrid" disabled>hybrid · folgt</option></select></div>
+        <div id="t-inhalt"></div>
+      </div>
+    </section>
+    <section class="kasten wf">
+      <h3><span class="fa">&#xf02d;</span>Wanderführer</h3>
+      <div class="inhalt">
+        <p class="wf-hinweis">Der ganze Band. Jede Wanderung gibt es auch einzeln als PDF.</p>
+        <div class="zeile"><span class="was"><b>Hüttentour</b><small class="stand">Stationen 1 bis 4 · folgt</small></span><a href="#" class="platzhalter"><span class="fa">&#xf02d;</span>Ganzer Band</a><a href="#" class="platzhalter zweit"><span class="fa">&#xf303;</span>Lösungsband</a></div>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<dialog id="vorschau" aria-labelledby="v-name">
+  <div class="dk">
+    <div class="sub" id="v-sub"></div>
+    <h3 id="v-name"></h3>
+    <div class="frage" id="v-frage"></div>
+    <button class="zu" aria-label="Schliessen" onclick="this.closest('dialog').close()">×</button>
+  </div>
+  <div class="db" id="v-body"></div>
+</dialog>
+
+<script src="gemeinsam/daten.js"></script>
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("karte");
+const css = n => getComputedStyle(document.documentElement).getPropertyValue("--" + n).trim();
+function el(tag, attrs, parent = svg) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  parent.appendChild(e); return e;
+}
+const hell = s => css(STATIONEN[s].f), dunkel = s => s ? css(STATIONEN[s].f + "t") : css("weg-tief");
+function glatt(pts) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(i - 1, 0)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(i + 2, pts.length - 1)];
+    d += ` C${p1[0] + (p2[0] - p0[0]) / 6},${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6},${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]},${p2[1]}`;
+  }
+  return d;
+}
+const OBEN = { 4: 20, 3: 292, 2: 508, 1: 722 }, UNTEN = 932;
+const EY = { 1: 836, 2: 622, 3: 408, 4: 176 };
+const EX = { 1: [90, 255, 420, 590], 2: [1110, 945, 780, 615], 3: [90, 255, 420, 590], 4: [1060, 880] };
+const HUT = { 1: [770, 732, 400, 192], 2: [30, 518, 400, 192], 3: [770, 302, 400, 192], 4: [430, 84, 300, 196] };   
+const AUS = [270, 176], GIPFEL = [96, 120];
+const EINLAUF = [["einlauftour-g1", 330, 969, "r"], ["einlauftour-g2", 600, 969, "r"]];
+const hutMitte = s => [HUT[s][0] + HUT[s][2] / 2, HUT[s][1] + HUT[s][3] * .65];
+const flaechenG = el("g", {}), linien = el("g", {}), knotenG = el("g", {});
+const defs = el("defs", {});
+{ const cp = el("clipPath", { id: "rahmen" }, defs); el("rect", { x: 12, y: 20, width: 1176, height: UNTEN - 20, rx: 30 }, cp); }
+const boden = el("g", { "clip-path": "url(#rahmen)" }, flaechenG);
+const rand = (y0, ph) => { const p = []; for (let x = 12; x <= 1188; x += 49) p.push([x, y0 + 11 * Math.sin(x / 95 + ph) + 6 * Math.sin(x / 41 + 2 * ph)]); return p; };
+for (const s of [4, 3, 2, 1]) {
+  const r = s === 4 ? [[12, OBEN[4]], [1188, OBEN[4]]] : rand(OBEN[s], s * 1.7);
+  el("path", { d: glatt(r) + ` L1188,${UNTEN} L12,${UNTEN} Z`, fill: hell(s) }, boden);
+  if (s !== 4) el("path", { d: glatt(r), fill: "none", stroke: dunkel(s), "stroke-width": 2, opacity: .35 }, boden);
+}
+const KOPF = { 1: [36, 770, "start"], 2: [1164, 556, "end"], 3: [36, 340, "start"], 4: [1164, 62, "end"] };
+for (const s of [1, 2, 3, 4]) { const t = el("text", { x: KOPF[s][0], y: KOPF[s][1], class: "flname", fill: dunkel(s), "text-anchor": KOPF[s][2] }, flaechenG); t.textContent = STATIONEN[s].name; }
+{ const t = el("text", { x: 1164, y: 94, class: "unter", "text-anchor": "end" }, flaechenG); t.textContent = "üben, dann selbst lösen"; }
+el("rect", { x: 12, y: 944, width: 1176, height: 50, rx: 22, fill: "#fff", stroke: css("weg-rand"), "stroke-width": 2, "stroke-dasharray": "8 6" }, flaechenG);
+{ const t = el("text", { x: 34, y: 960, class: "flname", style: "font-size:24px", fill: css("weg-tief") }, flaechenG); t.textContent = "Vor dem Start";
+  const t2 = el("text", { x: 34, y: 981, class: "unter" }, flaechenG); t2.textContent = "freiwillig, zum Aufwärmen";
+  const h = el("text", { x: 1166, y: 969, class: "unter", "text-anchor": "end" }, flaechenG); h.textContent = "Sonst direkt starten: Hilfen in den Etappen"; }
+const route = { fill: "none", stroke: css("weg"), "stroke-width": 4, "stroke-dasharray": "13 8", "stroke-linejoin": "round", "stroke-linecap": "round" };
+const zug = [];
+for (const s of [1, 2, 3, 4]) { EX[s].forEach(x => zug.push([x, EY[s]])); zug.push(hutMitte(s)); }
+zug.push(AUS);
+el("path", { d: glatt(zug), ...route }, linien);
+el("path", { d: `M${AUS[0]},${AUS[1]} L${GIPFEL[0]},${GIPFEL[1]}`, fill: "none", stroke: css("weg"), "stroke-width": 2.5, "stroke-dasharray": "3 6", "stroke-linecap": "round" }, linien);
+const knEl = {};
+function vorschau(k) {
+  const [name, frage, s, art] = WEGE[k] || [];
+  const sub = s ? `Tag ${s} · ${STATIONEN[s].name} · ${STATIONEN[s].tag}` : "Vor der Blockwoche · freiwillig";
+  document.getElementById("v-sub").textContent = sub;
+  document.getElementById("v-name").textContent = name;
+  document.getElementById("v-frage").textContent = frage;
+  const art2 = { pflicht: "Pflichtwanderung", wahl: "Musterprojekt zur Wahl, an der Hütte", muster: "Musterprojekt an der Hütte, Vorbild für den eigenen Projektschritt",
+    rueckblick: "Rückblick in der Hütte, rund 15 Minuten", huette: k === "huette-4" ? "Hütte 4: das eigene Projekt" : `Meilenstein in der Kleingruppe, in der Hütte, wann immer man ankommt`,
+    einlauf: "Freiwillig, vor Station 1", uebung: "Freitagvormittag: üben, integrieren, das passende Verfahren wählen", ausblick: "Ausblickstour nach Hütte 4, ausserhalb der Hütte: ein Blick auf die 2. Ordnung", frei: "Freiwillige Runde zum Ausblick" }[art];
+  document.getElementById("v-body").innerHTML = `<p>${art2}.</p><p><i>Die Seite folgt.</i></p><p class="adr">…/differentialgleichungen/${art === "huette" && k !== "huette-4" ? k + "/meilenstein" : k}/</p>`;
+  document.getElementById("vorschau").showModal();
+}
+function wahlVorschau(s) {
+  const t = TAGE.find(t => t.s === s);
+  document.getElementById("v-sub").textContent = `Tag ${s} · ${STATIONEN[s].name} · Hütte`;
+  document.getElementById("v-name").textContent = "Musterprojekt zur Wahl";
+  document.getElementById("v-frage").textContent = "Eines davon gehen Sie.";
+  document.getElementById("v-body").innerHTML = "<ul>" + t.nach.map(k => `<li><a data-k="${k}"><b>${WEGE[k][0]}</b></a> · ${WEGE[k][1]}</li>`).join("") + "</ul>";
+  document.getElementById("v-body").querySelectorAll("a[data-k]").forEach(a => a.onclick = () => vorschau(a.dataset.k));
+  document.getElementById("vorschau").showModal();
+}
+function textVorschau(sub, name, frage, html) {
+  document.getElementById("v-sub").textContent = sub; document.getElementById("v-name").textContent = name;
+  document.getElementById("v-frage").textContent = frage; document.getElementById("v-body").innerHTML = html;
+  document.getElementById("v-body").querySelectorAll("a[data-k]").forEach(a => a.onclick = () => vorschau(a.dataset.k));
+  document.getElementById("vorschau").showModal();
+}
+function rundeVorschau(k, s) {
+  const S = STATIONEN[s], sub = `Hütte ${s} · Tag ${s}`, t = TAGE.find(t => t.s === s);
+  if (k.startsWith("wahl-")) return wahlVorschau(s);
+  if (k.startsWith("mehr-")) return textVorschau(sub, "Mehr üben", "Grössere Aufgaben zu den Wanderungen des Tages.",
+    "<ul>" + (WANDERUNG[s] ? WANDERUNG[s].etappen : []).map((n, i) => `<li><b>${n}</b></li>`).join("") + `</ul><p><i>Die Seite folgt.</i></p><p class="adr">…/differentialgleichungen/huette-${s}/mehr-ueben/</p>`);
+  if (k.startsWith("projekt-") && k !== "projekt-4") return textVorschau(sub, "Projekt · " + S.projekt, "Ihr eigenes System, in Ihrer Gruppe.",
+    `<p>Wer mag: In der Hütte können Sie mit Ihrem System machen, was Sie in den Wanderungen am Teich gemacht haben. Spätestens in Hütte 4 ist es dran.</p><p>Die Schritte: aufstellen, Richtungsfeld und Polygonzug, exakt lösen und vergleichen; in Hütte 4 fertig machen und präsentieren.</p><p><i>Die Seite folgt.</i></p><p class=\"adr\">…/differentialgleichungen/huette-${s}/projekt/</p>`);
+  if (k === "huette-" + s) return vorschau(k);
+  if (k === "projekt-4") return textVorschau("Hütte 4 · Tag 4", "Eigenes Projekt", "Ihr System, in Ihrer Gruppe: jetzt fertig.",
+    "<p>In Hütte 4 ist das eigene Projekt Pflicht. Was in den anderen Hütten freiwillig war, wird hier fertig: aufgestellt, ohne Formel gelöst, exakt gelöst und verglichen.</p><p><i>Die Seite folgt.</i></p><p class=\"adr\">…/differentialgleichungen/huette-4/projekt/</p>");
+  if (k === "ziel") return textVorschau("Hütte 4 · Tag 4", "Präsentation", "Ihr Projekt, präsentiert.",
+    "<p>Aufgestellt am Dienstag, ohne Formel gelöst am Mittwoch, exakt gelöst am Donnerstag. Am Freitag präsentieren Sie es. Ob live oder als Video, ist noch offen.</p><p><i>Die Seite folgt.</i></p>");
+  vorschau(k);
+}
+const NAMEN = { projekt: "Projekt", mehr: "Mehr üben", wahl: "Musterprojekt", ziel: "Eigene Route", einlauf: "Einlauftour" };
+const ZEICHEN = { projekt: "\uf0c0", mehr: "\uf1cd", wahl: "\uf126", muster: "\uf002", ziel: "\uf11e", rueckblick: "\uf1da", einlauf: "\uf554",
+  uebung: "\uf44b", ausblick: "\uf1e5", frei: "\uf1e5" };
+const UNTER = { ziel: "Ziel · Präsentation" };
+function punkt(k, x, y, s, nr, wo) {
+  const art = WEGE[k] ? WEGE[k][3] : k.split("-")[0], farbe = dunkel(s), pflicht = art === "pflicht";
+  const g = el("g", { class: "knoten", tabindex: 0, role: "button" }, knotenG);
+  const r = k === "ziel" ? 44 : pflicht ? 32 : art === "rueckblick" || art === "einlauf" ? 22 : art === "uebung" || art === "ausblick" || k === "ziel" ? 30 : 25;
+  el("circle", { cx: x, cy: y, r, class: "puls" }, g);
+  const ring = el("circle", { cx: x, cy: y, r, class: "ring", stroke: farbe }, g);
+  if (art === "wahl" || art === "einlauf" || art === "frei" || art === "projekt") ring.setAttribute("stroke-dasharray", "7 5");
+  if (art === "projekt") g.style.opacity = .7;   
+  if (k === "ziel") {   
+    ring.style.fill = farbe;
+    el("circle", { cx: x, cy: y, r: r + 9, fill: "none", stroke: farbe, "stroke-width": 2.5 }, g);
+  }
+  if (pflicht) { const t = el("text", { x, y: y + 2, class: "nr", fill: farbe }, g); t.textContent = nr; }
+  else { const ic = el("text", { x, y: y + 1, class: "ic", fill: k === "ziel" ? "#fff" : farbe, "font-size": art === "rueckblick" ? 19 : k === "ziel" ? 34 : 21 }, g); ic.textContent = ZEICHEN[art]; }
+  const name = (WEGE[k] && WEGE[k][0]) || NAMEN[art], unter = UNTER[k] || "";
+  const dy = wo === "o" ? -(r + 16) - (UNTER[k] ? 24 : 0) : r + (k === "ziel" ? 36 : 24);
+  if (wo === "l") {
+    const n = el("text", { x: x - r - 14, y: y + (unter ? -4 : 1), "text-anchor": "end", class: "name" + (k === "ziel" ? " ziel" : " klein"), fill: farbe }, g); n.textContent = name;
+    if (unter) { const u = el("text", { x: x - r - 14, y: y + 26, class: "unter", "text-anchor": "end" }, g); u.textContent = unter; }
+  } else {
+  const n = el("text", wo === "r" ? { x: x + r + 10, y: y + (unter ? -6 : 1), "text-anchor": "start", class: "name klein", fill: farbe } : { x, y: y + dy, "text-anchor": "middle", class: "name" + (pflicht ? "" : k === "ziel" ? " ziel" : " klein"), fill: farbe }, g); n.textContent = name;
+  if (unter) { const u = el("text", wo === "r" ? { x: x + r + 10, y: y + 23, class: "unter", "text-anchor": "start" } : { x, y: y + dy + (k === "ziel" ? 30 : 22), class: "unter", "text-anchor": "middle" }, g); u.textContent = unter; }
+  }
+  let tip = name + (unter ? " · " + unter : "");
+  if (art === "wahl") tip += ": " + TAGE.find(t => t.s === s).nach.map(w => WEGE[w][0]).join(", ");
+  else if (WEGE[k]) tip += " · " + WEGE[k][1];
+  el("title", {}, g).textContent = tip; g.setAttribute("aria-label", tip);
+  const los = () => WEGE[k] ? vorschau(k) : rundeVorschau(k, s);
+  g.addEventListener("click", los); g.addEventListener("keydown", e => { if (e.key === "Enter") los(); });
+  return g;
+}
+function etappe(s, n, x, y, name) {
+  const W = WANDERUNG[s], k = `etappe-${s}-${n}`, farbe = dunkel(s), pruef = W.pruefung === n;
+  const g = el("g", { class: "knoten", tabindex: 0, role: "button" }, knotenG);
+  el("circle", { cx: x, cy: y, r: 24, class: "puls" }, g);
+  el("circle", { cx: x, cy: y, r: 24, class: "ring", stroke: farbe, style: "stroke-width:4" }, g);
+  if (pruef) el("circle", { cx: x, cy: y, r: 31, fill: "none", stroke: farbe, "stroke-width": 2 }, g);
+  const t = el("text", { x, y: y + 2, class: "nr", fill: farbe, "font-size": 26 }, g); t.textContent = n;
+  const w = name.split(" "), m = Math.ceil(w.length / 2), zeilen = w.length > 2 ? [w.slice(0, m).join(" "), w.slice(m).join(" ")] : [name];
+  zeilen.forEach((z, i) => { const l = el("text", { x, y: y + (pruef ? 50 : 44) + i * 20, class: "etname", "text-anchor": "middle", fill: farbe }, g); l.textContent = z; });
+  if (pruef) { const u = el("text", { x, y: y + 72, class: "unter", "text-anchor": "middle" }, g); u.textContent = "Eigenleistung, allein"; }
+  const tip = `Etappe ${n}: ${name}` + (pruef ? " · Prüfungsetappe, Eigenleistung" : "");
+  el("title", {}, g).textContent = tip; g.setAttribute("aria-label", tip);
+  const los = () => etappeVorschau(s, n);
+  g.addEventListener("click", los); g.addEventListener("keydown", e => { if (e.key === "Enter") los(); });
+  knEl[k] = g;
+}
+function etappeVorschau(s, n) {
+  const W = WANDERUNG[s], pruef = W.pruefung === n;
+  textVorschau(`Tag ${s} · ${STATIONEN[s].name} · Etappe ${n} von ${W.etappen.length}`, W.etappen[n - 1], pruef ? "Prüfungsetappe: eine Differentialgleichung selbst lösen, allein." : "",
+    `<p>${W.vorschlag ? "Der Name ist vorläufig. " : ""}<i>Die Seite folgt.</i></p><p class="adr">…/differentialgleichungen/${W.k}/#etappe-${n}</p>`);
+}
+function huette(s, alle, wermag) {
+  const [x, y, b, h] = HUT[s], d = dunkel(s), holz = css("weg-tief"), dachH = 50, yk = y + dachH;
+  const g = el("g", {}, knotenG);
+  el("rect", { x: x + b * .74, y: y + 2, width: 22, height: 34, fill: holz }, g);
+  el("path", { d: `M${x + b * .74 + 11},${y - 4} q-8,-10 2,-18 q9,-8 0,-16`, fill: "none", stroke: css("grau"), "stroke-width": 2, opacity: .45 }, g);
+  el("polygon", { points: `${x - 18},${yk + 4} ${x + b / 2},${y} ${x + b + 18},${yk + 4}`, fill: holz }, g);
+  for (const t of [.35, .7]) el("line", { x1: x - 18 + t * (b / 2 + 18), y1: yk + 4 - t * (dachH + 4), x2: x + b + 18 - t * (b / 2 + 18), y2: yk + 4 - t * (dachH + 4), stroke: "#fff", "stroke-width": 1.2, opacity: .25 }, g);
+  el("rect", { x, y: yk, width: b, height: h - dachH, fill: "#FFFCF5", stroke: holz, "stroke-width": 3 }, g);
+  el("rect", { x, y: yk, width: 9, height: h - dachH, fill: holz }, g);
+  el("rect", { x: x + b - 9, y: yk, width: 9, height: h - dachH, fill: holz }, g);
+  el("rect", { x: x - 6, y: y + h - 4, width: b + 12, height: 8, rx: 3, fill: css("weg") }, g);
+  const ic = el("text", { x: x + b / 2 - 58, y: y + 32, class: "ic", fill: "#fff", "font-size": 16 }, g); ic.textContent = "\uf015";
+  const nm = el("text", { x: x + b / 2 + 8, y: y + 33, class: "name klein", fill: "#fff", "text-anchor": "middle" }, g); nm.textContent = "Hütte " + s;
+  const la = el("text", { x: x + 20, y: yk + 13, class: "hklein" }, g); la.textContent = "alle";
+  const iy = yk + 44, sp = (b - 40) / alle.length;
+  alle.forEach(([k, zeichen, name], i) => {
+    const cx = x + 20 + sp * (i + .5);
+    const a = el("g", { class: "knoten", tabindex: 0, role: "button" }, g);
+    el("rect", { x: cx - sp / 2 + 4, y: iy - 24, width: sp - 8, height: 70, fill: "transparent" }, a);   
+    el("circle", { cx, cy: iy, r: 19, class: "puls" }, a);
+    el("circle", { cx, cy: iy, r: 19, class: "ring", stroke: d, style: "stroke-width:3" }, a);
+    const t = el("text", { x: cx, y: iy + 1, class: "ic", fill: d, "font-size": 15 }, a); t.textContent = zeichen;
+    const l = el("text", { x: cx, y: iy + 33, class: "hname", "text-anchor": "middle", fill: d }, a); l.textContent = name;
+    el("title", {}, a).textContent = name; a.setAttribute("aria-label", name);
+    const los = () => WEGE[k] && k !== "huette-" + s ? vorschau(k) : rundeVorschau(k, s);
+    a.addEventListener("click", los); a.addEventListener("keydown", e => { if (e.key === "Enter") los(); });
+    knEl[k] = a;
+  });
+  if (wermag) {
+    const wy = y + h - 26;
+    el("line", { x1: x + 20, y1: wy - 22, x2: x + b - 20, y2: wy - 22, stroke: css("weg-rand"), "stroke-width": 2, "stroke-dasharray": "4 5" }, g);
+    const w = el("text", { x: x + 22, y: wy, class: "hklein" }, g); w.textContent = "wer mag";
+    wermag.forEach(([k, zeichen, name], i) => {
+      const cx = x + 130 + i * 140, a = el("g", { class: "knoten", tabindex: 0, role: "button", opacity: .8 }, g);
+      el("rect", { x: cx - 18, y: wy - 18, width: 130, height: 36, fill: "transparent" }, a);
+      el("circle", { cx, cy: wy, r: 14, class: "puls" }, a);
+      el("circle", { cx, cy: wy, r: 14, class: "ring", stroke: d, style: "stroke-width:2.5", "stroke-dasharray": "4 3" }, a);
+      const t = el("text", { x: cx, y: wy + 1, class: "ic", fill: d, "font-size": 12 }, a); t.textContent = zeichen;
+      const l = el("text", { x: cx + 22, y: wy + 1, class: "hname" }, a); l.textContent = name;
+      el("title", {}, a).textContent = name + " · wer mag"; a.setAttribute("aria-label", name + ", wer mag");
+      const los = () => rundeVorschau(k, s);
+      a.addEventListener("click", los); a.addEventListener("keydown", e => { if (e.key === "Enter") los(); });
+      knEl[k] = a;
+    });
+  }
+}
+for (const s of [1, 2, 3, 4]) WANDERUNG[s].etappen.forEach((name, i) => etappe(s, i + 1, EX[s][i], EY[s], name));
+for (const s of [1, 2, 3]) {
+  const t = TAGE.find(t => t.s === s);
+  huette(s, [
+    ["rueckblick-" + s, ZEICHEN.rueckblick, "Rückblick"],
+    ["huette-" + s, "\uf024", "Meilenstein"],
+    t.wahl ? ["wahl-" + s, ZEICHEN.wahl, "Musterprojekt"] : [t.nach[0], ZEICHEN.muster, WEGE[t.nach[0]][0]],
+  ], [["mehr-" + s, ZEICHEN.mehr, "Mehr üben"], ["projekt-" + s, ZEICHEN.projekt, "Projekt"]]);
+}
+huette(4, [["projekt-4", ZEICHEN.projekt, "Eigenes Projekt"], ["ziel", ZEICHEN.ziel, "Präsentation"]]);
+{
+  const d4 = dunkel(4), g = el("g", { class: "knoten", tabindex: 0, role: "button" }, knotenG);
+  el("circle", { cx: AUS[0], cy: AUS[1], r: 26, class: "puls" }, g);
+  el("circle", { cx: AUS[0], cy: AUS[1], r: 26, class: "ring", stroke: d4, style: "stroke-width:3.5", "stroke-dasharray": "6 4" }, g);
+  const ic = el("text", { x: AUS[0], y: AUS[1] + 1, class: "ic", fill: d4, "font-size": 19 }, g); ic.textContent = ZEICHEN.ausblick;
+  const n = el("text", { x: AUS[0], y: AUS[1] + 48, class: "name klein", fill: d4, "text-anchor": "middle" }, g); n.textContent = "Ausblickstour";
+  const u = el("text", { x: AUS[0], y: AUS[1] + 72, class: "unter", "text-anchor": "middle" }, g); u.textContent = "Exponentialweg";
+  el("title", {}, g).textContent = "Ausblickstour · " + WEGE.exponentialweg[1]; g.setAttribute("aria-label", "Ausblickstour, Exponentialweg");
+  g.addEventListener("click", () => vorschau("exponentialweg")); g.addEventListener("keydown", e => { if (e.key === "Enter") vorschau("exponentialweg"); });
+  knEl.exponentialweg = g;
+  el("polygon", { points: `${GIPFEL[0] - 34},${GIPFEL[1] + 26} ${GIPFEL[0]},${GIPFEL[1] - 30} ${GIPFEL[0] + 34},${GIPFEL[1] + 26}`, fill: d4 }, knotenG);
+  el("polygon", { points: `${GIPFEL[0] - 12},${GIPFEL[1] - 10} ${GIPFEL[0]},${GIPFEL[1] - 30} ${GIPFEL[0] + 12},${GIPFEL[1] - 10}`, fill: "#fff" }, knotenG);
+  const a = el("text", { x: GIPFEL[0], y: GIPFEL[1] + 50, class: "name klein", fill: d4, "text-anchor": "middle" }, knotenG); a.textContent = "Aussicht";
+}
+for (const [k, x, y, wo] of EINLAUF) knEl[k] = punkt(k, x, y, 0, "", wo);
+for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", e => { if (e.target === d) d.close(); });
+const heute = new URLSearchParams(location.search).get("datum") || new Date().toISOString().slice(0, 10);
+let fahrplan = new URLSearchParams(location.search).get("fahrplan") === "entzerrt" ? "entzerrt" : "block";
+let idx = 0;
+function startIdx() { idx = 0; const l = liste(); for (let i = 1; i < l.length; i++) if (heute >= l[i].von) idx = i; }
+const liste = () => fahrplan === "entzerrt" ? ENTZERRT : TAGE;
+startIdx();
+const MONAT = ["Jan.", "Feb.", "März", "April"];
+function spanne(von, bis) { const [, m1, d1] = von.split("-").map(Number), [, m2, d2] = bis.split("-").map(Number);
+  return m1 === m2 ? `${d1}.–${d2}.${m2}.` : `${d1}.${m1}.–${d2}.${m2}.`; }
+function zl(mark, name, frage, klick, s) {
+  const b = document.createElement("button"); b.className = "zl kurz";
+  if (s) { b.style.setProperty("--gf", hell(s)); b.style.setProperty("--gt", dunkel(s)); }
+  b.innerHTML = `${mark}<span class="t"><span class="n">${name}</span></span>`;   
+  b.title = name + " · " + frage;
+  b.addEventListener("click", klick); return b;
+}
+const st = (b, c) => { b.classList.add(c); return b; };
+const nrK = nr => `<span class="k">${nr}</span>`;
+const faK = (z, extra = "") => `<span class="k fa${extra}">${z}</span>`;
+const mitK = (b, k) => { b.dataset.k = k; return b; };
+const wegZ = (k, s, mark, frage) => mitK(zl(mark, WEGE[k][0], frage || WEGE[k][1], () => vorschau(k), s), k);
+const rundeZ = (k, s, mark, name, frage) => mitK(zl(mark, name, frage, () => rundeVorschau(k, s)), k);
+function block(box, titel, zeilen, sep = "·") {
+  const h = document.createElement("div"); h.className = "block"; h.textContent = titel; box.appendChild(h);
+  const w = document.createElement("div"); w.className = "zeilen";
+  zeilen.forEach(z => w.appendChild(z));   
+  box.appendChild(w);
+}
+function tagfrage(box, text) { const f = document.createElement("div"); f.className = "tagfrage"; f.innerHTML = `<small>Leitfrage</small>${text}`; box.appendChild(f); }
+function spalten(box) { const g = document.createElement("div"); g.className = "spalten"; box.appendChild(g);
+  return [0, 1].map(() => { const d = document.createElement("div"); g.appendChild(d); return d; }); }
+function zeigeTag() {
+  const e = liste()[idx], ent = fahrplan === "entzerrt";
+  const t = ent ? TAGE.find(x => x.s === (e.s || 0)) : e, box = document.getElementById("t-inhalt"); box.innerHTML = "";
+  const teil = ent ? e.teil : null;   
+  Object.values(knEl).forEach(g => g.classList.remove("jetzt"));
+  const an = k => knEl[k] && knEl[k].classList.add("jetzt");
+  const tt = document.getElementById("t-titel");
+  if (!t.s) {
+    tt.textContent = ent ? "Vor dem Semester" : t.titel; tt.style.fontSize = "";
+    document.getElementById("t-daten").textContent = ent ? "vor dem Semester · bis 28.2." : t.daten;
+    block(box, "Freiwillig, zum Aufwärmen", t.vor.map(k => wegZ(k, 0, faK(ZEICHEN.einlauf, " gestr"))));
+    const h = document.createElement("p"); h.className = "hinweis"; h.textContent = ent ? e.hinweis : t.hinweis; box.appendChild(h);
+    EINLAUF.forEach(e => an(e[0]));
+  } else {
+    const S = STATIONEN[t.s], s = t.s;
+    tt.textContent = S.kurz || S.name;
+    tt.style.fontSize = "";
+    document.getElementById("t-daten").textContent = ent ? `Wochen ${e.nr} · ${spanne(e.von, e.bis)} · ${e.ziel}` : `Tag ${s} · ${S.tag}`;
+    const anV = [], anN = [];   
+    const V = ent ? "Wanderung" : "Vormittag", N = "In der Hütte";
+    tagfrage(box, S.frage);
+    const [li, re] = spalten(box);
+    const W = WANDERUNG[s];
+    block(li, V, W.etappen.map((n, i) => st(st(mitK(zl(nrK(i + 1), n, W.pruefung === i + 1 ? "Prüfungsetappe, Eigenleistung, allein" : `Etappe ${i + 1}`,
+      () => etappeVorschau(s, i + 1), s), `etappe-${s}-${i + 1}`), "stark"), "et")));
+    anV.push(...W.etappen.map((_, i) => `etappe-${s}-${i + 1}`));
+    if (s === 4) {
+      block(re, N, [
+        st(rundeZ("projekt-4", 4, faK(ZEICHEN.projekt), "Eigenes Projekt", "Pflicht: fertig machen"), "stark"),
+        st(rundeZ("ziel", 4, faK(ZEICHEN.ziel), "Präsentation", "das eigene Projekt präsentieren"), "stark"),
+      ]);
+      block(re, "Danach", t.ausblick.map(k => st(wegZ(k, 4, faK(ZEICHEN.ausblick), "Ausblickstour: " + WEGE[k][1]), "mittel")));
+      anN.push("projekt-4", "ziel", ...t.ausblick);
+    } else {
+      const z = [st(wegZ(t.rb, s, faK(ZEICHEN.rueckblick), "Rückblick auf die Wanderung"), "stark"),
+        st(mitK(zl(faK("&#xf024;"), `Meilenstein ${s}`, "in der Gruppe, wann immer man ankommt", () => vorschau(t.huette)), t.huette), "stark")];
+      if (t.wahl) z.push(st(rundeZ("wahl-" + s, s, faK(ZEICHEN.wahl, " gestr"), "Musterprojekt", `${t.nach.length} zur Wahl`), "stark"));
+      else t.nach.forEach(k => z.push(st(wegZ(k, s, faK(ZEICHEN.muster), k === "bonbonweg" ? "Musterprojekt, mit dem Kompass" : "Musterprojekt"), "stark")));
+      block(re, N, z);
+      block(re, "wer mag", [st(rundeZ("mehr-" + s, s, faK(ZEICHEN.mehr), "Mehr üben", "zu den Etappen"), "leise"),
+        st(rundeZ("projekt-" + s, s, faK("&#xf0c0;", " gestr"), "Projekt", S.projekt), "leise")]);
+      anN.push(t.rb, t.huette, ...t.nach, "wahl-" + s, "mehr-" + s, "projekt-" + s);
+    }
+    if (ent && e.nur) box.querySelectorAll(".spalten .zl").forEach(b => { if (!e.nur.includes(b.dataset.k)) b.classList.add("blass"); });
+    else if (teil) (teil === "v" ? re : li).classList.add("blass");
+    (ent && e.nur ? e.nur : [...(teil !== "n" ? anV : []), ...(teil !== "v" ? anN : [])]).forEach(an);
+    const h = document.createElement("p"); h.className = "hinweis";
+    h.textContent = ent && e.hinweis ? e.hinweis : "Die Wanderungen sind im Aufbau."; box.appendChild(h);
+  }
+  document.getElementById("t-zurueck").disabled = idx === 0;
+  document.getElementById("t-vor").disabled = idx === liste().length - 1;
+}
+document.getElementById("t-zurueck").onclick = () => { idx--; zeigeTag(); };
+document.getElementById("t-vor").onclick = () => { idx++; zeigeTag(); };
+const fpWahl = document.getElementById("fahrplan"); fpWahl.value = fahrplan;
+fpWahl.onchange = () => { fahrplan = fpWahl.value; startIdx(); zeigeTag(); };
+zeigeTag();
+</script>
+</body>
+</html>
