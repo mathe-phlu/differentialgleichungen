@@ -269,14 +269,20 @@ function rundeVorschau(k, s) {
   if (k.startsWith("mehr-")) return textVorschau(sub, "Mehr üben", "Grössere Aufgaben zu den Wanderungen des Tages.",
     "<ul>" + (WANDERUNG[s] ? WANDERUNG[s].etappen : []).map((n, i) => `<li><b>${n}</b></li>`).join("") + `</ul><p><i>Die Seite folgt.</i></p><p class="adr">…/differentialgleichungen/huette-${s}/mehr-ueben/</p>`);
   if (k.startsWith("projekt-") && k !== "projekt-4") return textVorschau(sub, `Projektschritt ${s} · ` + S.projekt, "Ihr eigenes System, in Ihrer Gruppe.",
-    `<p>Jede Hütte hat einen Schritt im eigenen Projekt: Sie machen mit Ihrem System, was Sie auf der Wanderung am Teich gemacht haben. Alle Schritte gehören zum Projekt.</p><p>Wann Sie ihn machen, wählen Sie: gleich hier in der Hütte, sodass das Projekt mitwächst, oder alle Schritte am Stück vor Hütte 4. Am Ende steht die Präsentation.</p><p>Die Schritte: 1 System wählen und aufstellen · 2 Richtungsfeld und Polygonzug · 3 exakt lösen und vergleichen · 4 fertig machen und präsentieren.</p><p><i>Die Seite folgt.</i></p><p class=\"adr\">…/differentialgleichungen/huette-${s}/projekt/</p>`);
+    PROJEKT[s] + `<p>Wann Sie den Schritt machen, wählen Sie: gleich hier in der Hütte, sodass das Projekt mitwächst, oder alle Schritte am Stück vor Hütte 4. Am Ende steht ein Video.</p><p><i>Die Seite folgt.</i></p><p class=\"adr\">…/differentialgleichungen/huette-${s}/projekt/</p>`);
   if (k === "huette-" + s) return vorschau(k);
   if (k === "projekt-4") return textVorschau("Hütte 4 · Tag 4", "Eigenes Projekt", "Ihr System, in Ihrer Gruppe: jetzt fertig.",
-    "<p>In Hütte 4 wird das eigene Projekt fertig. Wer die Schritte 1 bis 3 in den Hütten schon gemacht hat, setzt sie hier zusammen. Wer sie gesammelt hat, macht sie jetzt am Stück: aufstellen, ohne Formel lösen, exakt lösen und vergleichen.</p><p><i>Die Seite folgt.</i></p><p class=\"adr\">…/differentialgleichungen/huette-4/projekt/</p>");
+    PROJEKT[4] + "<p>Wer die Schritte 1 bis 3 gesammelt hat, macht sie vorher am Stück.</p><p><i>Die Seite folgt.</i></p><p class=\"adr\">…/differentialgleichungen/huette-4/projekt/</p>");
   if (k === "ziel") return textVorschau("Hütte 4 · Tag 4", "Präsentation", "Ihr Projekt, präsentiert.",
-    "<p>Aus den vier Projektschritten wird eine Präsentation: aufgestellt, ohne Formel gelöst, exakt gelöst und verglichen. Ob live oder als Video, ist noch offen.</p><p><i>Die Seite folgt.</i></p>");
+    "<p>Ihre Gruppe zeigt das Projekt in einem Video. Die Form ist frei: eine aufgenommene Zoom-Sitzung, eine Präsentation mit Ton, eine Aufnahme mit dem Handy. Alle aus der Gruppe sind etwa gleich viel zu hören.</p><p>Ein guter Ablauf: Situation und Frage, Modell, Erwartung aus dem Richtungsfeld, Polygonzug, exakte Lösung, das gemeinsame Bild, Antwort und Grenzen. Erzählen Sie so, dass jemand folgen kann, der Ihre Situation nicht kennt.</p><p>Was Sie schriftlich haben, schicken Sie als PDF mit: Folien, Handschriftliches, Rechnungen. Hochgeladen wird in einen SWITCHdrive-Ordner, der Link folgt.</p><p><i>Die Seite folgt.</i></p>");
   vorschau(k);
 }
+const PROJEKT = {
+  1: "<p><b>Modellieren.</b> Wählen Sie eine Situation und eine Frage, die sich mit der Lösung beantworten lässt. Treffen Sie Annahmen und schätzen Sie die Parameter, aus Quellen oder mit einem kleinen Experiment. Zeichnen Sie das Wirkungsdiagramm, stellen Sie die Differentialgleichung mit Anfangswert auf und füllen Sie den Steckbrief aus.</p><p>Die Gleichung muss sich mit den Verfahren des Moduls exakt lösen lassen. Ob das bei Ihrer Situation klappt, klären Sie im Meilenstein 1.</p>",
+  2: "<p><b>Ohne Formel.</b> Schauen Sie sich das Richtungsfeld Ihrer Gleichung an und schreiben Sie auf, was Sie erwarten, bevor Sie rechnen: Gibt es ein Gleichgewicht? Wächst oder fällt die Lösung? Was passiert auf lange Sicht?</p><p>Dann rechnen Sie den Polygonzug in Excel, einmal mit einer Schrittweite h und einmal mit h/2.</p>",
+  3: "<p><b>Exakt.</b> Lösen Sie die Gleichung mit dem passenden Verfahren: Trennung der Variablen, Variation der Konstanten oder Ansatz. Machen Sie die Probe durch Einsetzen.</p>",
+  4: "<p><b>Vergleichen und antworten.</b> Legen Sie Richtungsfeld, beide Polygonzüge und die exakte Lösung in ein Bild. Prüfen Sie drei Dinge: Folgt die Lösung den Pfeilen? Wie weit liegt der Polygonzug daneben, und wird der Abstand mit h/2 kleiner? Stimmt der Verlauf mit Ihrer Erwartung aus Schritt 2 und mit der Situation überein, und wenn nicht, warum nicht?</p><p>Dann beantworten Sie Ihre Frage und sagen, wo das Modell an Grenzen kommt.</p>",
+};
 const NAMEN = { projekt: "Projekt", mehr: "Mehr üben", wahl: "Musterprojekt", ziel: "Eigene Route", einlauf: "Aufwärmen" };
 const ZEICHEN = { projekt: "\uf0c0", mehr: "\uf1cd", wahl: "\uf126", muster: "\uf002", ziel: "\uf11e", rueckblick: "\uf1da", einlauf: "\uf554",
   uebung: "\uf44b", ausblick: "\uf1e5", frei: "\uf1e5" };
@@ -460,8 +466,8 @@ function zeigeTag() {
     anV.push(...W.etappen.map((_, i) => `etappe-${s}-${i + 1}`));
     if (s === 4) {
       block(re, N, [
-        st(rundeZ("projekt-4", 4, faK(ZEICHEN.projekt), "Eigenes Projekt", "Schritt 4: fertig machen, was noch fehlt"), "stark"),
-        st(rundeZ("ziel", 4, faK(ZEICHEN.ziel), "Präsentation", "das eigene Projekt präsentieren"), "stark"),
+        st(rundeZ("projekt-4", 4, faK(ZEICHEN.projekt), "Eigenes Projekt", "Schritt 4: vergleichen und antworten"), "stark"),
+        st(rundeZ("ziel", 4, faK(ZEICHEN.ziel), "Präsentation", "als Video, Form frei"), "stark"),
       ]);
       block(re, "Danach", t.ausblick.map(k => st(wegZ(k, 4, faK(ZEICHEN.ausblick), "Ausblickstour: " + WEGE[k][1]), "mittel")));
       anN.push("projekt-4", "ziel", ...t.ausblick);

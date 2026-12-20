@@ -121,8 +121,8 @@ document.getElementById("sem-a").innerHTML = kopf(WO.slice(0, 7)) +
   "<tr>" + zk("Projekt", "eigenes System") + leer(2) + pj(1, "Schritt 1", STATIONEN[1].projekt) + leer(1) + leer(1) + pj(1, "Schritt 2", STATIONEN[2].projekt) + "</tr>";
 document.getElementById("sem-b").innerHTML = kopf(WO.slice(7)) +
   "<tr>" + zk("Wanderung") + wa(3, 3) + wa(4, 2) + `<td class="wa" style="background:var(--gL)"><a href="../index.html"><b style="font-size:1rem">Ausblickstour</b>${WEGE.exponentialweg[0]}</a></td>` + "</tr>" +
-  "<tr>" + zk("Hütte", "Meilenstein in der Gruppe") + leer(2) + hu(1, "Hütte 3", "Meilenstein 3 bis Fr 14.5.") + leer(1) + hu(1, "Hütte 4", "bis Fr 28.5.") + hu(1, "Präsentation", "Datum folgt") + "</tr>" +
-  "<tr>" + zk("Projekt", "eigenes System") + leer(2) + pj(1, "Schritt 3", STATIONEN[3].projekt) + leer(1) + pj(1, "Schritt 4", "fertig machen, was noch fehlt", true) + pj(1, "Präsentation", "das eigene Projekt", true) + "</tr>";
+  "<tr>" + zk("Hütte", "Meilenstein in der Gruppe") + leer(2) + hu(1, "Hütte 3", "Meilenstein 3 bis Fr 14.5.") + leer(1) + hu(1, "Hütte 4", "bis Fr 28.5.") + hu(1, "Abgabe Video", "Datum folgt") + "</tr>" +
+  "<tr>" + zk("Projekt", "eigenes System") + leer(2) + pj(1, "Schritt 3", STATIONEN[3].projekt) + leer(1) + pj(1, "Schritt 4", STATIONEN[4].projekt, true) + pj(1, "Video", "das eigene Projekt, Form frei", true) + "</tr>";
 // Blockwoche: Tage als Spalten, aus TAGE und WANDERUNG
 const ICON = { rb: "\uf1da", ms: "\uf024", mu: "\uf002", wahl: "\uf126", pj: "\uf0c0", mehr: "\uf1cd", aus: "\uf1e5", auf: "\uf554", ziel: "\uf11e" };
 const li = (ic, t, kl) => `<li${kl ? ` class="${kl}"` : ""}><span class="fa">${ICON[ic]}</span>${t}</li>`;
@@ -134,10 +134,10 @@ const zVor = "<tr>" + zk("Vormittag", "Wanderung") +
   tage.map(t => { const W = WANDERUNG[t.s];
     return `<td class="wa" style="background:var(--g${["", "V", "T", "E", "L"][t.s]})"><a href="../index.html"><b>${W.name}</b></a><ol>${W.etappen.map((n, i) => `<li${W.pruefung === i + 1 ? ' class="pruef"' : ""}>${n}${W.pruefung === i + 1 ? " · Prüfungsetappe" : ""}</li>`).join("")}</ol></td>`; }).join("") + "</tr>";
 const zHu = "<tr>" + zk("In der Hütte", "in beliebiger Reihenfolge") + tage.map(t => t.s === 4
-  ? `<td class="hu"><ul>${li("pj", "Eigenes Projekt fertig")}${li("ziel", "Präsentation")}</ul><small style="margin-top:.3rem">danach</small><ul>${li("aus", "Ausblickstour: " + WEGE.exponentialweg[0])}</ul></td>`
+  ? `<td class="hu"><ul>${li("pj", "Eigenes Projekt fertig")}${li("ziel", "Präsentation als Video")}</ul><small style="margin-top:.3rem">danach</small><ul>${li("aus", "Ausblickstour: " + WEGE.exponentialweg[0])}</ul></td>`
   : `<td class="hu"><ul>${li("rb", "Rückblick")}${li("ms", "Meilenstein " + t.s)}${t.wahl ? li("wahl", `Musterprojekt, ${t.nach.length} zur Wahl`) : li("mu", WEGE[t.nach[0]][0])}</ul><small style="margin-top:.3rem">wer mag</small><ul>${li("mehr", "Mehr üben", "leise")}</ul></td>`).join("") + "</tr>";
 const zPj = "<tr>" + zk("Projekt", "eigenes System") + tage.map(t => t.s === 4
-  ? pj(1, "Schritt 4", "fertig machen und präsentieren", true)
+  ? pj(1, "Schritt 4", STATIONEN[4].projekt + ", Video", true)
   : pj(1, "Schritt " + t.s, STATIONEN[t.s].projekt)).join("") + "</tr>";
 document.getElementById("bw").innerHTML = kopfB + zVor + zHu + zPj;
 // Umschalten; Wahl in der Adresse (#block / #semester)
