@@ -42,8 +42,8 @@ var WEGE = {
 };
 var WANDERUNG = {
   1: { k: "uferweg", name: "Uferweg", etappen: ["Was wird aus den Fischen?", "Warum verläuft es so?", "Vom Rechenschritt zur Gleichung", "Was ist eine Differentialgleichung?"] },
-  2: { k: "spurenweg", name: "Spurenweg", vorschlag: true, etappen: ["Was heisst lösen?", "Das Richtungsfeld", "Der Polygonzug", "Üben und vergleichen"] },
-  3: { k: "dreiwegepass", name: "Dreiwegepass", vorschlag: true, etappen: ["Trennung der Variablen", "Variation der Konstanten", "Partikulär plus homogen", "Üben und vergleichen"] },
+  2: { k: "spurenweg", name: "Spurenweg", vorschlag: true, etappen: ["Was heisst lösen?", "Das Richtungsfeld", "Der Polygonzug", "Drei Blicke"] },
+  3: { k: "dreiwegepass", name: "Dreiwegepass", vorschlag: true, etappen: ["Trennung der Variablen", "Variation der Konstanten", "Partikulär plus homogen", "Welcher Weg wann?"] },
   4: { k: "gipfelweg", name: "Gipfelweg", vorschlag: true, etappen: ["Wiederholen", "Selbst lösen"], pruefung: 2,
     zeichen: { 1: "\uf2f9", 2: "\uf46c" } },
 };
@@ -70,5 +70,5 @@ var ENTZERRT = [
   { nr: "7–9", von: "2027-04-26", bis: "2027-05-14", s: 3, ziel: "Hütte 3 bis Fr 14.5.",
     hinweis: "In Hütte 3 ist Meilenstein 3." },
   { nr: "10–12", von: "2027-05-17", bis: "2027-06-04", s: 4, ziel: "Hütte 4 bis Fr 28.5.",
-    hinweis: "Wiederholen, dann die Prüfungsetappe «Selbst lösen». In Hütte 4 wird das eigene Projekt fertig. Woche 12: Präsentation und Ausblickstour. Mo 17.5. ist Pfingstmontag." },
+    hinweis: "Wiederholen, dann die Prüfungsetappe «Selbst lösen». In Hütte 4 wird das eigene Projekt fertig. Woche 12: Präsentation und Weitblick. Mo 17.5. ist Pfingstmontag." },
 ];
