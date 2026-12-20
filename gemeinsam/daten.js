@@ -10,8 +10,8 @@ var STATIONEN = {
        teich: "", projekt: "Präsentation" },
 };
 var WEGE = {
-  "einlauftour-g1": ["Einlauftour G1", "Wie schnell ändert sich etwas?", 0, "einlauf"],
-  "einlauftour-g2": ["Einlauftour G2", "Wie viel kommt zusammen?", 0, "einlauf"],
+  "aufwaermen-ableiten": ["Aufwärmen: Ableiten", "Wie schnell ändert sich etwas?", 0, "einlauf"],
+  "aufwaermen-integrieren": ["Aufwärmen: Integrieren", "Wie viel kommt zusammen?", 0, "einlauf"],
   "teichrunde":   ["Teichrunde", "Was passiert mit den Fischen?", 1, "pflicht"],
   "grenzweg":     ["Grenzweg", "Was passiert, wenn Δt gegen null geht?", 1, "pflicht"],
   "steckbrief":   ["Steckbrief", "Was für eine Gleichung ist das?", 1, "pflicht"],
@@ -41,14 +41,14 @@ var WEGE = {
   "brueckenweg":  ["Brückenweg", "Lassen Soldaten eine Brücke einstürzen?", 4, "frei"],
 };
 var WANDERUNG = {
-  1: { k: "aufstellen", etappen: ["Was wird aus den Fischen?", "Warum verläuft es so?", "Vom Rechenschritt zur Gleichung", "Was ist eine Differentialgleichung?"] },
-  2: { k: "annaehern", vorschlag: true, etappen: ["Was heisst lösen?", "Das Richtungsfeld", "Der Polygonzug", "Üben und vergleichen"] },
-  3: { k: "loesen", vorschlag: true, etappen: ["Trennung", "Variation der Konstanten", "Partikulär plus homogen", "Üben und vergleichen"] },
-  4: { k: "festigen", vorschlag: true, etappen: ["Üben", "Selbst lösen"], pruefung: 2 },
+  1: { k: "uferweg", name: "Uferweg", etappen: ["Was wird aus den Fischen?", "Warum verläuft es so?", "Vom Rechenschritt zur Gleichung", "Was ist eine Differentialgleichung?"] },
+  2: { k: "spurenweg", name: "Spurenweg", vorschlag: true, etappen: ["Was heisst lösen?", "Das Richtungsfeld", "Der Polygonzug", "Üben und vergleichen"] },
+  3: { k: "dreiwegepass", name: "Dreiwegepass", vorschlag: true, etappen: ["Trennung", "Variation der Konstanten", "Partikulär plus homogen", "Üben und vergleichen"] },
+  4: { k: "gipfelweg", name: "Gipfelweg", vorschlag: true, etappen: ["Üben", "Selbst lösen"], pruefung: 2 },
 };
 var TAGE = [
   { s: 0, titel: "Vor der Blockwoche", daten: "bis Mo 29.3.",
-    vor: ["einlauftour-g1", "einlauftour-g2"],
+    vor: ["aufwaermen-ableiten", "aufwaermen-integrieren"],
     nach: [],
     hinweis: "Freiwillig, zum Aufwärmen vor der Woche. Wer sie nicht macht, startet direkt am Dienstag: Das Wichtige steht als Hilfe in den Etappen." },
   { s: 1, von: "2027-03-30", vor: ["teichrunde", "grenzweg", "steckbrief"], rb: "rueckblick-1", min: 195,

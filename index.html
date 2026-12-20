@@ -43,6 +43,9 @@ main > .gelaende { height: 100%; aspect-ratio: 1200 / 1000; max-width: calc(min(
 #karte .mittag { font: 400 16px var(--text); fill: var(--grau); }
 #karte .etname { font: 500 17px var(--text); dominant-baseline: central; }
 #karte .hname { font: 500 17px var(--text); fill: var(--tinte); dominant-baseline: central; }
+.db ul.hl { list-style: none; padding-left: .2rem; }
+.db ul.hl .fa { font-family: "FA"; font-weight: 900; color: var(--weg); display: inline-block; width: 1.3rem; }
+#karte .huette:hover .wand, #karte .huette:focus .wand { fill: var(--weg-hell); }
 #karte .hklein { font: 400 14px var(--text); fill: var(--grau); dominant-baseline: central; }
 .rand { display: flex; flex-direction: column; gap: .75rem; min-height: 0; max-width: 30rem; }
 .rand .kasten { background: #fff; border: 1px solid #E2DED6; border-radius: .5rem; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
@@ -195,10 +198,10 @@ function glatt(pts) {
 const OBEN = { 4: 20, 3: 292, 2: 508, 1: 722 }, UNTEN = 932;
 const EY = { 1: 836, 2: 622, 3: 408, 4: 176 };
 const EX = { 1: [90, 255, 420, 590], 2: [1110, 945, 780, 615], 3: [90, 255, 420, 590], 4: [1060, 880] };
-const HUT = { 1: [770, 732, 400, 192], 2: [30, 518, 400, 192], 3: [770, 302, 400, 192], 4: [430, 84, 300, 196] };   
+const HUT = { 1: [830, 746, 230, 150], 2: [160, 532, 230, 150], 3: [830, 318, 230, 150], 4: [490, 86, 230, 150] };   
 const AUS = [270, 176], GIPFEL = [96, 120];
-const EINLAUF = [["einlauftour-g1", 330, 969, "r"], ["einlauftour-g2", 600, 969, "r"]];
-const hutMitte = s => [HUT[s][0] + HUT[s][2] / 2, HUT[s][1] + HUT[s][3] * .65];
+const EINLAUF = [["aufwaermen-ableiten", 265, 969, "r"], ["aufwaermen-integrieren", 645, 969, "r"]];
+const hutMitte = s => [HUT[s][0] + HUT[s][2] / 2, HUT[s][1] + HUT[s][3] * .62];
 const flaechenG = el("g", {}), linien = el("g", {}), knotenG = el("g", {});
 const defs = el("defs", {});
 { const cp = el("clipPath", { id: "rahmen" }, defs); el("rect", { x: 12, y: 20, width: 1176, height: UNTEN - 20, rx: 30 }, cp); }
@@ -210,12 +213,15 @@ for (const s of [4, 3, 2, 1]) {
   if (s !== 4) el("path", { d: glatt(r), fill: "none", stroke: dunkel(s), "stroke-width": 2, opacity: .35 }, boden);
 }
 const KOPF = { 1: [36, 770, "start"], 2: [1164, 556, "end"], 3: [36, 340, "start"], 4: [1164, 62, "end"] };
-for (const s of [1, 2, 3, 4]) { const t = el("text", { x: KOPF[s][0], y: KOPF[s][1], class: "flname", fill: dunkel(s), "text-anchor": KOPF[s][2] }, flaechenG); t.textContent = STATIONEN[s].name; }
-{ const t = el("text", { x: 1164, y: 94, class: "unter", "text-anchor": "end" }, flaechenG); t.textContent = "üben, dann selbst lösen"; }
+for (const s of [1, 2, 3, 4]) {
+  const t = el("text", { x: KOPF[s][0], y: KOPF[s][1], class: "flname", fill: dunkel(s), "text-anchor": KOPF[s][2] }, flaechenG); t.textContent = WANDERUNG[s].name;
+  const u = el("text", { x: KOPF[s][0], y: KOPF[s][1] + 30, class: "unter", "text-anchor": KOPF[s][2] }, flaechenG);
+  u.textContent = STATIONEN[s].name.charAt(0).toLowerCase() + STATIONEN[s].name.slice(1);
+}
 el("rect", { x: 12, y: 944, width: 1176, height: 50, rx: 22, fill: "#fff", stroke: css("weg-rand"), "stroke-width": 2, "stroke-dasharray": "8 6" }, flaechenG);
 { const t = el("text", { x: 34, y: 960, class: "flname", style: "font-size:24px", fill: css("weg-tief") }, flaechenG); t.textContent = "Vor dem Start";
   const t2 = el("text", { x: 34, y: 981, class: "unter" }, flaechenG); t2.textContent = "freiwillig, zum Aufwärmen";
-  const h = el("text", { x: 1166, y: 969, class: "unter", "text-anchor": "end" }, flaechenG); h.textContent = "Sonst direkt starten: Hilfen in den Etappen"; }
+  const h = el("text", { x: 1166, y: 969, class: "unter", "text-anchor": "end" }, flaechenG); h.textContent = "Sonst direkt starten"; }
 const route = { fill: "none", stroke: css("weg"), "stroke-width": 4, "stroke-dasharray": "13 8", "stroke-linejoin": "round", "stroke-linecap": "round" };
 const zug = [];
 for (const s of [1, 2, 3, 4]) { EX[s].forEach(x => zug.push([x, EY[s]])); zug.push(hutMitte(s)); }
@@ -225,7 +231,7 @@ el("path", { d: `M${AUS[0]},${AUS[1]} L${GIPFEL[0]},${GIPFEL[1]}`, fill: "none",
 const knEl = {};
 function vorschau(k) {
   const [name, frage, s, art] = WEGE[k] || [];
-  const sub = s ? `Tag ${s} · ${STATIONEN[s].name} · ${STATIONEN[s].tag}` : "Vor der Blockwoche · freiwillig";
+  const sub = s ? `Tag ${s} · ${WANDERUNG[s].name} · ${STATIONEN[s].tag}` : "Vor der Blockwoche · freiwillig";
   document.getElementById("v-sub").textContent = sub;
   document.getElementById("v-name").textContent = name;
   document.getElementById("v-frage").textContent = frage;
@@ -237,7 +243,7 @@ function vorschau(k) {
 }
 function wahlVorschau(s) {
   const t = TAGE.find(t => t.s === s);
-  document.getElementById("v-sub").textContent = `Tag ${s} · ${STATIONEN[s].name} · Hütte`;
+  document.getElementById("v-sub").textContent = `Tag ${s} · ${WANDERUNG[s].name} · Hütte`;
   document.getElementById("v-name").textContent = "Musterprojekt zur Wahl";
   document.getElementById("v-frage").textContent = "Eines davon gehen Sie.";
   document.getElementById("v-body").innerHTML = "<ul>" + t.nach.map(k => `<li><a data-k="${k}"><b>${WEGE[k][0]}</b></a> · ${WEGE[k][1]}</li>`).join("") + "</ul>";
@@ -264,7 +270,7 @@ function rundeVorschau(k, s) {
     "<p>Aufgestellt am Dienstag, ohne Formel gelöst am Mittwoch, exakt gelöst am Donnerstag. Am Freitag präsentieren Sie es. Ob live oder als Video, ist noch offen.</p><p><i>Die Seite folgt.</i></p>");
   vorschau(k);
 }
-const NAMEN = { projekt: "Projekt", mehr: "Mehr üben", wahl: "Musterprojekt", ziel: "Eigene Route", einlauf: "Einlauftour" };
+const NAMEN = { projekt: "Projekt", mehr: "Mehr üben", wahl: "Musterprojekt", ziel: "Eigene Route", einlauf: "Aufwärmen" };
 const ZEICHEN = { projekt: "\uf0c0", mehr: "\uf1cd", wahl: "\uf126", muster: "\uf002", ziel: "\uf11e", rueckblick: "\uf1da", einlauf: "\uf554",
   uebung: "\uf44b", ausblick: "\uf1e5", frei: "\uf1e5" };
 const UNTER = { ziel: "Ziel · Präsentation" };
@@ -317,61 +323,48 @@ function etappe(s, n, x, y, name) {
 }
 function etappeVorschau(s, n) {
   const W = WANDERUNG[s], pruef = W.pruefung === n;
-  textVorschau(`Tag ${s} · ${STATIONEN[s].name} · Etappe ${n} von ${W.etappen.length}`, W.etappen[n - 1], pruef ? "Prüfungsetappe: eine Differentialgleichung selbst lösen, allein." : "",
+  textVorschau(`Tag ${s} · ${WANDERUNG[s].name} · Etappe ${n} von ${W.etappen.length}`, W.etappen[n - 1], pruef ? "Prüfungsetappe: eine Differentialgleichung selbst lösen, allein." : "",
     `<p>${W.vorschlag ? "Der Name ist vorläufig. " : ""}<i>Die Seite folgt.</i></p><p class="adr">…/differentialgleichungen/${W.k}/#etappe-${n}</p>`);
 }
 function huette(s, alle, wermag) {
-  const [x, y, b, h] = HUT[s], d = dunkel(s), holz = css("weg-tief"), dachH = 50, yk = y + dachH;
-  const g = el("g", {}, knotenG);
-  el("rect", { x: x + b * .74, y: y + 2, width: 22, height: 34, fill: holz }, g);
-  el("path", { d: `M${x + b * .74 + 11},${y - 4} q-8,-10 2,-18 q9,-8 0,-16`, fill: "none", stroke: css("grau"), "stroke-width": 2, opacity: .45 }, g);
-  el("polygon", { points: `${x - 18},${yk + 4} ${x + b / 2},${y} ${x + b + 18},${yk + 4}`, fill: holz }, g);
-  for (const t of [.35, .7]) el("line", { x1: x - 18 + t * (b / 2 + 18), y1: yk + 4 - t * (dachH + 4), x2: x + b + 18 - t * (b / 2 + 18), y2: yk + 4 - t * (dachH + 4), stroke: "#fff", "stroke-width": 1.2, opacity: .25 }, g);
-  el("rect", { x, y: yk, width: b, height: h - dachH, fill: "#FFFCF5", stroke: holz, "stroke-width": 3 }, g);
-  el("rect", { x, y: yk, width: 9, height: h - dachH, fill: holz }, g);
-  el("rect", { x: x + b - 9, y: yk, width: 9, height: h - dachH, fill: holz }, g);
-  el("rect", { x: x - 6, y: y + h - 4, width: b + 12, height: 8, rx: 3, fill: css("weg") }, g);
-  const ic = el("text", { x: x + b / 2 - 58, y: y + 32, class: "ic", fill: "#fff", "font-size": 16 }, g); ic.textContent = "\uf015";
-  const nm = el("text", { x: x + b / 2 + 8, y: y + 33, class: "name klein", fill: "#fff", "text-anchor": "middle" }, g); nm.textContent = "Hütte " + s;
-  const la = el("text", { x: x + 20, y: yk + 13, class: "hklein" }, g); la.textContent = "alle";
-  const iy = yk + 44, sp = (b - 40) / alle.length;
-  alle.forEach(([k, zeichen, name], i) => {
-    const cx = x + 20 + sp * (i + .5);
-    const a = el("g", { class: "knoten", tabindex: 0, role: "button" }, g);
-    el("rect", { x: cx - sp / 2 + 4, y: iy - 24, width: sp - 8, height: 70, fill: "transparent" }, a);   
-    el("circle", { cx, cy: iy, r: 19, class: "puls" }, a);
-    el("circle", { cx, cy: iy, r: 19, class: "ring", stroke: d, style: "stroke-width:3" }, a);
-    const t = el("text", { x: cx, y: iy + 1, class: "ic", fill: d, "font-size": 15 }, a); t.textContent = zeichen;
-    const l = el("text", { x: cx, y: iy + 33, class: "hname", "text-anchor": "middle", fill: d }, a); l.textContent = name;
-    el("title", {}, a).textContent = name; a.setAttribute("aria-label", name);
-    const los = () => WEGE[k] && k !== "huette-" + s ? vorschau(k) : rundeVorschau(k, s);
-    a.addEventListener("click", los); a.addEventListener("keydown", e => { if (e.key === "Enter") los(); });
-    knEl[k] = a;
+  const [x, y, b, h] = HUT[s], holz = css("weg-tief"), dachH = 40, yk = y + dachH;
+  const g = el("g", { class: "knoten huette", tabindex: 0, role: "button" }, knotenG);
+  el("rect", { x: x - 10, y: y - 6, width: b + 20, height: h + 16, rx: 8, class: "puls" }, g);
+  el("rect", { x: x + b * .72, y: y + 2, width: 18, height: 28, fill: holz }, g);
+  el("path", { d: `M${x + b * .72 + 9},${y - 4} q-7,-9 2,-16 q8,-7 0,-14`, fill: "none", stroke: css("grau"), "stroke-width": 2, opacity: .45 }, g);
+  el("polygon", { points: `${x - 14},${yk + 4} ${x + b / 2},${y} ${x + b + 14},${yk + 4}`, fill: holz, class: "dach" }, g);
+  for (const t of [.35, .7]) el("line", { x1: x - 14 + t * (b / 2 + 14), y1: yk + 4 - t * (dachH + 4), x2: x + b + 14 - t * (b / 2 + 14), y2: yk + 4 - t * (dachH + 4), stroke: "#fff", "stroke-width": 1.2, opacity: .25 }, g);
+  el("rect", { x, y: yk, width: b, height: h - dachH, fill: "#FFFCF5", stroke: holz, "stroke-width": 3, class: "wand" }, g);
+  el("rect", { x, y: yk, width: 8, height: h - dachH, fill: holz }, g);
+  el("rect", { x: x + b - 8, y: yk, width: 8, height: h - dachH, fill: holz }, g);
+  el("rect", { x: x - 5, y: y + h - 4, width: b + 10, height: 7, rx: 3, fill: css("weg") }, g);
+  const nm = el("text", { x: x + b / 2, y: yk + 30, class: "name", fill: holz, "text-anchor": "middle" }, g); nm.textContent = "Hütte " + s;
+  for (const fx of [x + 30, x + b - 58]) el("rect", { x: fx, y: yk + 58, width: 28, height: 24, rx: 2, fill: css("weg-hell"), stroke: holz, "stroke-width": 2 }, g);
+  el("rect", { x: x + b / 2 - 14, y: yk + 56, width: 28, height: h - dachH - 56, rx: 2, fill: css("weg"), stroke: holz, "stroke-width": 2 }, g);
+  const tip = "Hütte " + s + ": " + [...alle, ...(wermag || [])].map(a => a[2]).join(", ");
+  el("title", {}, g).textContent = tip; g.setAttribute("aria-label", tip);
+  const los = () => hutVorschau(s, alle, wermag);
+  g.addEventListener("click", los); g.addEventListener("keydown", e => { if (e.key === "Enter") los(); });
+  knEl["huette-" + s] = g;
+  [...alle, ...(wermag || [])].forEach(([k]) => { knEl[k] = g; });   
+}
+function hutVorschau(s, alle, wermag) {
+  const zeile = ([k, z, name]) => `<li><a data-h="${k}"><span class="fa">${z}</span> <b>${name}</b></a></li>`;
+  const html = `<p class="adr">alle, in beliebiger Reihenfolge</p><ul class="hl">${alle.map(zeile).join("")}</ul>` +
+    (wermag ? `<p class="adr">wer mag</p><ul class="hl">${wermag.map(zeile).join("")}</ul>` : "") +
+    (s < 4 ? "<p>Den Meilenstein macht die Gruppe, wann immer sie in der Hütte ankommt.</p>" : "<p>Hier wird das eigene Projekt fertig und präsentiert.</p>");
+  textVorschau(`Tag ${s} · ${WANDERUNG[s].name}`, "Hütte " + s, "Was in der Hütte ist", html);
+  document.getElementById("v-body").querySelectorAll("a[data-h]").forEach(a => a.onclick = () => {
+    const k = a.dataset.h; document.getElementById("vorschau").close();
+    (WEGE[k] && k !== "huette-" + s ? vorschau(k) : k === "huette-" + s ? vorschau(k) : rundeVorschau(k, s));
   });
-  if (wermag) {
-    const wy = y + h - 26;
-    el("line", { x1: x + 20, y1: wy - 22, x2: x + b - 20, y2: wy - 22, stroke: css("weg-rand"), "stroke-width": 2, "stroke-dasharray": "4 5" }, g);
-    const w = el("text", { x: x + 22, y: wy, class: "hklein" }, g); w.textContent = "wer mag";
-    wermag.forEach(([k, zeichen, name], i) => {
-      const cx = x + 130 + i * 140, a = el("g", { class: "knoten", tabindex: 0, role: "button", opacity: .8 }, g);
-      el("rect", { x: cx - 18, y: wy - 18, width: 130, height: 36, fill: "transparent" }, a);
-      el("circle", { cx, cy: wy, r: 14, class: "puls" }, a);
-      el("circle", { cx, cy: wy, r: 14, class: "ring", stroke: d, style: "stroke-width:2.5", "stroke-dasharray": "4 3" }, a);
-      const t = el("text", { x: cx, y: wy + 1, class: "ic", fill: d, "font-size": 12 }, a); t.textContent = zeichen;
-      const l = el("text", { x: cx + 22, y: wy + 1, class: "hname" }, a); l.textContent = name;
-      el("title", {}, a).textContent = name + " · wer mag"; a.setAttribute("aria-label", name + ", wer mag");
-      const los = () => rundeVorschau(k, s);
-      a.addEventListener("click", los); a.addEventListener("keydown", e => { if (e.key === "Enter") los(); });
-      knEl[k] = a;
-    });
-  }
 }
 for (const s of [1, 2, 3, 4]) WANDERUNG[s].etappen.forEach((name, i) => etappe(s, i + 1, EX[s][i], EY[s], name));
 for (const s of [1, 2, 3]) {
   const t = TAGE.find(t => t.s === s);
   huette(s, [
     ["rueckblick-" + s, ZEICHEN.rueckblick, "Rückblick"],
-    ["huette-" + s, "\uf024", "Meilenstein"],
+    ["huette-" + s, "\uf024", "Meilenstein " + s],
     t.wahl ? ["wahl-" + s, ZEICHEN.wahl, "Musterprojekt"] : [t.nach[0], ZEICHEN.muster, WEGE[t.nach[0]][0]],
   ], [["mehr-" + s, ZEICHEN.mehr, "Mehr üben"], ["projekt-" + s, ZEICHEN.projekt, "Projekt"]]);
 }
@@ -438,7 +431,7 @@ function zeigeTag() {
     EINLAUF.forEach(e => an(e[0]));
   } else {
     const S = STATIONEN[t.s], s = t.s;
-    tt.textContent = S.kurz || S.name;
+    tt.textContent = WANDERUNG[s].name;
     tt.style.fontSize = "";
     document.getElementById("t-daten").textContent = ent ? `Wochen ${e.nr} · ${spanne(e.von, e.bis)} · ${e.ziel}` : `Tag ${s} · ${S.tag}`;
     const anV = [], anN = [];   
