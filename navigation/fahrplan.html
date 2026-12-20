@@ -133,9 +133,10 @@ const zVor = "<tr>" + zk("Vormittag", "Wanderung") +
   `<td class="wa" rowspan="3" style="background:#F1EEE8"><b>Aufwärmen</b><ul>${li("auf", "Ableiten")}${li("auf", "Integrieren")}</ul><p class="leise" style="font-size:.72rem;margin:.3rem 0 0">Wer sie nicht macht, startet direkt: Das Wichtige steht als Hilfe in den Etappen.</p></td>` +
   tage.map(t => { const W = WANDERUNG[t.s];
     return `<td class="wa" style="background:var(--g${["", "V", "T", "E", "L"][t.s]})"><a href="../index.html"><b>${W.name}</b></a><ol>${W.etappen.map((n, i) => `<li${W.pruefung === i + 1 ? ' class="pruef"' : ""}>${n}${W.pruefung === i + 1 ? " · Prüfungsetappe" : ""}</li>`).join("")}</ol></td>`; }).join("") + "</tr>";
-const zHu = "<tr>" + zk("In der Hütte", "in beliebiger Reihenfolge") + tage.map(t => t.s === 4
+const zHu = "<tr>" + zk("In der Hütte", "Meilenstein, dann nach Wahl") + tage.map(t => t.s === 4
   ? `<td class="hu"><ul>${li("pj", "Eigenes Projekt fertig")}${li("ziel", "Präsentation als Video")}</ul><small style="margin-top:.3rem">danach</small><ul>${li("aus", "Weitblick: " + WEGE.exponentialweg[0])}</ul></td>`
-  : `<td class="hu"><ul>${li("rb", "Rückblick")}${li("ms", "Meilenstein " + t.s)}${t.wahl ? li("wahl", `Musterprojekt, ${t.nach.length} zur Wahl`) : li("mu", WEGE[t.nach[0]][0])}</ul><small style="margin-top:.3rem">wer mag</small><ul>${li("mehr", "Mehr üben", "leise")}</ul></td>`).join("") + "</tr>";
+  // wie auf der Karte (Rike 20.12.): Meilenstein oben, dann so viel man mag; der Projektschritt steht in der Zeile Projekt
+  : `<td class="hu"><ul>${li("ms", "Meilenstein " + t.s)}</ul><small style="margin-top:.3rem">so viel Sie mögen</small><ul>${li("mu", "Musterbeispiele")}${li("rb", "Rückblick")}${li("mehr", "Mehr üben")}</ul></td>`).join("") + "</tr>";
 const zPj = "<tr>" + zk("Projekt", "eigenes System") + tage.map(t => t.s === 4
   ? pj(1, "Schritt 4", STATIONEN[4].projekt + ", Video", true)
   : pj(1, "Schritt " + t.s, STATIONEN[t.s].projekt)).join("") + "</tr>";
