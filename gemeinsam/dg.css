@@ -19,7 +19,7 @@ a { color: inherit; }
 .fa { font-family: "FA"; font-weight: 900; font-style: normal; line-height: 1; }
 .far { font-family: "FAR"; font-weight: 400; font-style: normal; line-height: 1; }
 .kopf { background: var(--papier); border-bottom: 3px solid var(--weg); }
-.kopf .streifen { height: 132px; background: url(bilder/wimmel.jpg) center / cover; border-bottom: 1px solid var(--weg-rand); position: relative; overflow: hidden; }
+.kopf .streifen { height: 132px; background: url(bilder/streifen.png) left center / auto 100% repeat-x; border-bottom: 1px solid var(--weg-rand); position: relative; overflow: hidden; }
 .kopf .streifen .grund { position: absolute; right: 0; top: 0; bottom: 0; width: min(620px, 72%);
   background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.72) 34%, rgba(255,255,255,.95) 62%, #fff 100%); }
 .kopf .streifen h1 { position: absolute; right: 30px; bottom: 14px; margin: 0; font: 700 44px/1 var(--hand); color: var(--tinte); }
@@ -52,7 +52,7 @@ h2.hand { margin: 0 0 .4rem; font: 700 1.6rem/1.1 var(--hand); color: var(--weg)
 .weg .los { border-radius: 0 !important; }
 .kopf.schmal .innen { padding-top: 0; padding-bottom: 0; gap: 0 1.5rem; }
 .kopf .wimmel { flex: none; width: 15rem; height: 4.6rem; margin-right: -6.5rem;
-  background: url(bilder/wimmel.jpg) left center / auto 100% no-repeat;
+  background: url(bilder/streifen.png) left center / auto 100% no-repeat;   
   -webkit-mask-image: linear-gradient(90deg, #000 30%, rgba(0,0,0,.35) 62%, transparent 92%);
           mask-image: linear-gradient(90deg, #000 30%, rgba(0,0,0,.35) 62%, transparent 92%); }
 .kopf .titel-k { position: relative; }
