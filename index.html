@@ -15,7 +15,7 @@ html { font-size: 16px; }
 html, body { height: 100%; }
 body { display: flex; flex-direction: column; }
 .kopf { flex: none; }
-.kopf .wimmel { width: 13rem; margin-right: -6rem; background-size: 100% auto; background-position: center 45%; }
+.kopf .wimmel { width: 8rem; margin-right: -2.6rem; background-size: auto 100%; background-position: left center; }   
 .kopf nav a.platzhalter { pointer-events: none; }
 main { flex: 1; min-height: 0; width: 100%; max-width: 78rem; margin: 0 auto; padding: .8rem 1.5rem;
   display: grid; grid-template-columns: auto minmax(22rem, 1fr); grid-template-rows: minmax(0, 1fr); gap: 1.2rem; }
@@ -40,6 +40,8 @@ main > .gelaende { height: 100%; aspect-ratio: 1200 / 1000; max-width: calc(min(
 #karte .huette:hover rect.dach { fill: var(--weg-tief); }
 #karte .berg { transition: opacity .2s; }
 #karte .flname { font: 700 30px var(--hand); opacity: .9; }
+#karte .flname.gross { font-size: 38px; opacity: 1; }
+#karte .taet { font: 500 17px var(--text); letter-spacing: .04em; dominant-baseline: central; }
 #karte .mittag { font: 400 16px var(--text); fill: var(--grau); }
 #karte .etname { font: 500 17px var(--text); dominant-baseline: central; }
 #karte .hname { font: 500 17px var(--text); fill: var(--tinte); dominant-baseline: central; }
@@ -196,8 +198,9 @@ function glatt(pts) {
   return d;
 }
 const OBEN = { 4: 20, 3: 292, 2: 508, 1: 722 }, UNTEN = 932;
-const EY = { 1: 836, 2: 622, 3: 408, 4: 176 };
-const EX = { 1: [90, 255, 420, 590], 2: [1110, 945, 780, 615], 3: [90, 255, 420, 590], 4: [1060, 880] };
+const EY = { 1: 846, 2: 634, 3: 418, 4: 176 };
+const EX = { 1: [150, 320, 490, 660], 2: [1040, 870, 700, 530], 3: [170, 335, 500, 665], 4: [1060, 880] };
+const UEBERGANG = { 1: [1160, 690], 2: [70, 480], 3: [1150, 240] };
 const HUT = { 1: [830, 746, 230, 150], 2: [160, 532, 230, 150], 3: [830, 318, 230, 150], 4: [490, 86, 230, 150] };   
 const AUS = [270, 176], GIPFEL = [96, 120];
 const EINLAUF = [["aufwaermen-ableiten", 265, 969, "r"], ["aufwaermen-integrieren", 645, 969, "r"]];
@@ -212,11 +215,13 @@ for (const s of [4, 3, 2, 1]) {
   el("path", { d: glatt(r) + ` L1188,${UNTEN} L12,${UNTEN} Z`, fill: hell(s) }, boden);
   if (s !== 4) el("path", { d: glatt(r), fill: "none", stroke: dunkel(s), "stroke-width": 2, opacity: .35 }, boden);
 }
-const KOPF = { 1: [36, 770, "start"], 2: [1164, 556, "end"], 3: [36, 340, "start"], 4: [1164, 62, "end"] };
+const KOPF = { 1: [40, 762, "start"], 2: [1160, 548, "end"], 3: [40, 332, "start"], 4: [1160, 62, "end"] };
 for (const s of [1, 2, 3, 4]) {
-  const t = el("text", { x: KOPF[s][0], y: KOPF[s][1], class: "flname", fill: dunkel(s), "text-anchor": KOPF[s][2] }, flaechenG); t.textContent = WANDERUNG[s].name;
-  const u = el("text", { x: KOPF[s][0], y: KOPF[s][1] + 30, class: "unter", "text-anchor": KOPF[s][2] }, flaechenG);
+  const kg = el("g", {}, flaechenG), schild = el("rect", { rx: 14, fill: "#fff", opacity: .6 }, kg);
+  const t = el("text", { x: KOPF[s][0], y: KOPF[s][1], class: "flname gross", fill: dunkel(s), "text-anchor": KOPF[s][2] }, kg); t.textContent = WANDERUNG[s].name;
+  const u = el("text", { x: KOPF[s][0], y: KOPF[s][1] + 32, class: "taet", fill: dunkel(s), "text-anchor": KOPF[s][2] }, kg);
   u.textContent = STATIONEN[s].name.charAt(0).toLowerCase() + STATIONEN[s].name.slice(1);
+  const bb = kg.getBBox(); Object.entries({ x: bb.x - 14, y: bb.y - 6, width: bb.width + 28, height: bb.height + 12 }).forEach(([a, v]) => schild.setAttribute(a, v));
 }
 el("rect", { x: 12, y: 944, width: 1176, height: 50, rx: 22, fill: "#fff", stroke: css("weg-rand"), "stroke-width": 2, "stroke-dasharray": "8 6" }, flaechenG);
 { const t = el("text", { x: 34, y: 960, class: "flname", style: "font-size:24px", fill: css("weg-tief") }, flaechenG); t.textContent = "Vor dem Start";
@@ -224,7 +229,7 @@ el("rect", { x: 12, y: 944, width: 1176, height: 50, rx: 22, fill: "#fff", strok
   const h = el("text", { x: 1166, y: 969, class: "unter", "text-anchor": "end" }, flaechenG); h.textContent = "Sonst direkt starten"; }
 const route = { fill: "none", stroke: css("weg"), "stroke-width": 4, "stroke-dasharray": "13 8", "stroke-linejoin": "round", "stroke-linecap": "round" };
 const zug = [];
-for (const s of [1, 2, 3, 4]) { EX[s].forEach(x => zug.push([x, EY[s]])); zug.push(hutMitte(s)); }
+for (const s of [1, 2, 3, 4]) { EX[s].forEach(x => zug.push([x, EY[s]])); zug.push(hutMitte(s)); if (UEBERGANG[s]) zug.push(UEBERGANG[s]); }
 zug.push(AUS);
 el("path", { d: glatt(zug), ...route }, linien);
 el("path", { d: `M${AUS[0]},${AUS[1]} L${GIPFEL[0]},${GIPFEL[1]}`, fill: "none", stroke: css("weg"), "stroke-width": 2.5, "stroke-dasharray": "3 6", "stroke-linecap": "round" }, linien);
@@ -238,7 +243,7 @@ function vorschau(k) {
   const art2 = { pflicht: "Pflichtwanderung", wahl: "Musterprojekt zur Wahl, an der Hütte", muster: "Musterprojekt an der Hütte, Vorbild für den eigenen Projektschritt",
     rueckblick: "Rückblick in der Hütte, rund 15 Minuten", huette: k === "huette-4" ? "Hütte 4: das eigene Projekt" : `Meilenstein in der Kleingruppe, in der Hütte, wann immer man ankommt`,
     einlauf: "Freiwillig, vor Station 1", uebung: "Freitagvormittag: üben, integrieren, das passende Verfahren wählen", ausblick: "Ausblickstour nach Hütte 4, ausserhalb der Hütte: ein Blick auf die 2. Ordnung", frei: "Freiwillige Runde zum Ausblick" }[art];
-  document.getElementById("v-body").innerHTML = `<p>${art2}.</p><p><i>Die Seite folgt.</i></p><p class="adr">…/differentialgleichungen/${art === "huette" && k !== "huette-4" ? k + "/meilenstein" : k}/</p>`;
+  document.getElementById("v-body").innerHTML = `<p>${art2}.</p><p><i>Die Seite folgt.</i></p><p class="adr">…/differentialgleichungen/${art === "huette" && k !== "huette-4" ? k + "/meilenstein" : art === "rueckblick" ? "huette-" + s + "/rueckblick" : k}/</p>`;
   document.getElementById("vorschau").showModal();
 }
 function wahlVorschau(s) {
@@ -372,7 +377,7 @@ huette(4, [["projekt-4", ZEICHEN.projekt, "Eigenes Projekt"], ["ziel", ZEICHEN.z
 {
   const d4 = dunkel(4), g = el("g", { class: "knoten", tabindex: 0, role: "button" }, knotenG);
   el("circle", { cx: AUS[0], cy: AUS[1], r: 26, class: "puls" }, g);
-  el("circle", { cx: AUS[0], cy: AUS[1], r: 26, class: "ring", stroke: d4, style: "stroke-width:3.5", "stroke-dasharray": "6 4" }, g);
+  el("circle", { cx: AUS[0], cy: AUS[1], r: 26, class: "ring", stroke: d4, style: "stroke-width:4" }, g);   
   const ic = el("text", { x: AUS[0], y: AUS[1] + 1, class: "ic", fill: d4, "font-size": 19 }, g); ic.textContent = ZEICHEN.ausblick;
   const n = el("text", { x: AUS[0], y: AUS[1] + 48, class: "name klein", fill: d4, "text-anchor": "middle" }, g); n.textContent = "Ausblickstour";
   const u = el("text", { x: AUS[0], y: AUS[1] + 72, class: "unter", "text-anchor": "middle" }, g); u.textContent = "Exponentialweg";
