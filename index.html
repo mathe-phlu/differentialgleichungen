@@ -268,13 +268,13 @@ function rundeVorschau(k, s) {
   if (k.startsWith("wahl-")) return wahlVorschau(s);
   if (k.startsWith("mehr-")) return textVorschau(sub, "Mehr üben", "Grössere Aufgaben zu den Wanderungen des Tages.",
     "<ul>" + (WANDERUNG[s] ? WANDERUNG[s].etappen : []).map((n, i) => `<li><b>${n}</b></li>`).join("") + `</ul><p><i>Die Seite folgt.</i></p><p class="adr">…/differentialgleichungen/huette-${s}/mehr-ueben/</p>`);
-  if (k.startsWith("projekt-") && k !== "projekt-4") return textVorschau(sub, "Projekt · " + S.projekt, "Ihr eigenes System, in Ihrer Gruppe.",
-    `<p>Wer mag: In der Hütte können Sie mit Ihrem System machen, was Sie in den Wanderungen am Teich gemacht haben. Spätestens in Hütte 4 ist es dran.</p><p>Die Schritte: aufstellen, Richtungsfeld und Polygonzug, exakt lösen und vergleichen; in Hütte 4 fertig machen und präsentieren.</p><p><i>Die Seite folgt.</i></p><p class=\"adr\">…/differentialgleichungen/huette-${s}/projekt/</p>`);
+  if (k.startsWith("projekt-") && k !== "projekt-4") return textVorschau(sub, `Projektschritt ${s} · ` + S.projekt, "Ihr eigenes System, in Ihrer Gruppe.",
+    `<p>Jede Hütte hat einen Schritt im eigenen Projekt: Sie machen mit Ihrem System, was Sie auf der Wanderung am Teich gemacht haben. Alle Schritte gehören zum Projekt.</p><p>Wann Sie ihn machen, wählen Sie: gleich hier in der Hütte, sodass das Projekt mitwächst, oder alle Schritte am Stück vor Hütte 4. Am Ende steht die Präsentation.</p><p>Die Schritte: 1 System wählen und aufstellen · 2 Richtungsfeld und Polygonzug · 3 exakt lösen und vergleichen · 4 fertig machen und präsentieren.</p><p><i>Die Seite folgt.</i></p><p class=\"adr\">…/differentialgleichungen/huette-${s}/projekt/</p>`);
   if (k === "huette-" + s) return vorschau(k);
   if (k === "projekt-4") return textVorschau("Hütte 4 · Tag 4", "Eigenes Projekt", "Ihr System, in Ihrer Gruppe: jetzt fertig.",
-    "<p>In Hütte 4 ist das eigene Projekt Pflicht. Was in den anderen Hütten freiwillig war, wird hier fertig: aufgestellt, ohne Formel gelöst, exakt gelöst und verglichen.</p><p><i>Die Seite folgt.</i></p><p class=\"adr\">…/differentialgleichungen/huette-4/projekt/</p>");
+    "<p>In Hütte 4 wird das eigene Projekt fertig. Wer die Schritte 1 bis 3 in den Hütten schon gemacht hat, setzt sie hier zusammen. Wer sie gesammelt hat, macht sie jetzt am Stück: aufstellen, ohne Formel lösen, exakt lösen und vergleichen.</p><p><i>Die Seite folgt.</i></p><p class=\"adr\">…/differentialgleichungen/huette-4/projekt/</p>");
   if (k === "ziel") return textVorschau("Hütte 4 · Tag 4", "Präsentation", "Ihr Projekt, präsentiert.",
-    "<p>Aufgestellt am Dienstag, ohne Formel gelöst am Mittwoch, exakt gelöst am Donnerstag. Am Freitag präsentieren Sie es. Ob live oder als Video, ist noch offen.</p><p><i>Die Seite folgt.</i></p>");
+    "<p>Aus den vier Projektschritten wird eine Präsentation: aufgestellt, ohne Formel gelöst, exakt gelöst und verglichen. Ob live oder als Video, ist noch offen.</p><p><i>Die Seite folgt.</i></p>");
   vorschau(k);
 }
 const NAMEN = { projekt: "Projekt", mehr: "Mehr üben", wahl: "Musterprojekt", ziel: "Eigene Route", einlauf: "Aufwärmen" };
@@ -367,7 +367,7 @@ function hutVorschau(s, alle, wermag) {
   const zeile = ([k, z, name]) => `<li><a data-h="${k}"><span class="fa">${z}</span> <b>${name}</b></a></li>`;
   const html = `<p class="adr">alle, in beliebiger Reihenfolge</p><ul class="hl">${alle.map(zeile).join("")}</ul>` +
     (wermag ? `<p class="adr">wer mag</p><ul class="hl">${wermag.map(zeile).join("")}</ul>` : "") +
-    (s < 4 ? "<p>Den Meilenstein macht die Gruppe, wann immer sie in der Hütte ankommt.</p>" : "<p>Hier wird das eigene Projekt fertig und präsentiert.</p>");
+    (s < 4 ? "<p>Den Meilenstein macht die Gruppe, wann immer sie in der Hütte ankommt. Den Projektschritt können Sie auch sammeln und vor Hütte 4 am Stück machen.</p>" : "<p>Hier wird das eigene Projekt fertig und präsentiert.</p>");
   textVorschau(`Tag ${s} · ${WANDERUNG[s].name}`, "Hütte " + s, "Was in der Hütte ist", html);
   document.getElementById("v-body").querySelectorAll("a[data-h]").forEach(a => a.onclick = () => {
     const k = a.dataset.h; document.getElementById("vorschau").close();
@@ -381,7 +381,8 @@ for (const s of [1, 2, 3]) {
     ["rueckblick-" + s, ZEICHEN.rueckblick, "Rückblick"],
     ["huette-" + s, "\uf024", "Meilenstein " + s],
     t.wahl ? ["wahl-" + s, ZEICHEN.wahl, "Musterprojekt"] : [t.nach[0], ZEICHEN.muster, WEGE[t.nach[0]][0]],
-  ], [["mehr-" + s, ZEICHEN.mehr, "Mehr üben"], ["projekt-" + s, ZEICHEN.projekt, "Projekt"]]);
+    ["projekt-" + s, ZEICHEN.projekt, "Projektschritt " + s],
+  ], [["mehr-" + s, ZEICHEN.mehr, "Mehr üben"]]);
 }
 huette(4, [["projekt-4", ZEICHEN.projekt, "Eigenes Projekt"], ["ziel", ZEICHEN.ziel, "Präsentation"]]);
 {
@@ -459,7 +460,7 @@ function zeigeTag() {
     anV.push(...W.etappen.map((_, i) => `etappe-${s}-${i + 1}`));
     if (s === 4) {
       block(re, N, [
-        st(rundeZ("projekt-4", 4, faK(ZEICHEN.projekt), "Eigenes Projekt", "Pflicht: fertig machen"), "stark"),
+        st(rundeZ("projekt-4", 4, faK(ZEICHEN.projekt), "Eigenes Projekt", "Schritt 4: fertig machen, was noch fehlt"), "stark"),
         st(rundeZ("ziel", 4, faK(ZEICHEN.ziel), "Präsentation", "das eigene Projekt präsentieren"), "stark"),
       ]);
       block(re, "Danach", t.ausblick.map(k => st(wegZ(k, 4, faK(ZEICHEN.ausblick), "Ausblickstour: " + WEGE[k][1]), "mittel")));
@@ -469,9 +470,9 @@ function zeigeTag() {
         st(mitK(zl(faK("&#xf024;"), `Meilenstein ${s}`, "in der Gruppe, wann immer man ankommt", () => vorschau(t.huette)), t.huette), "stark")];
       if (t.wahl) z.push(st(rundeZ("wahl-" + s, s, faK(ZEICHEN.wahl, " gestr"), "Musterprojekt", `${t.nach.length} zur Wahl`), "stark"));
       else t.nach.forEach(k => z.push(st(wegZ(k, s, faK(ZEICHEN.muster), k === "bonbonweg" ? "Musterprojekt, mit dem Kompass" : "Musterprojekt"), "stark")));
+      z.push(st(rundeZ("projekt-" + s, s, faK(ZEICHEN.projekt), `Projektschritt ${s}`, S.projekt + " · jetzt oder am Ende"), "stark"));
       block(re, N, z);
       block(re, "wer mag", [st(rundeZ("mehr-" + s, s, faK(ZEICHEN.mehr), "Mehr üben", "zu den Etappen"), "leise"),
-        st(rundeZ("projekt-" + s, s, faK("&#xf0c0;", " gestr"), "Projekt", S.projekt), "leise"),
         ...(ent && s === 1 ? [st(mitK(zl(faK(ZEICHEN.einlauf, " gestr"), "Aufwärmen", "Ableiten, Integrieren", aufwaermVorschau), "aufwaermen"), "leise")] : [])]);
       if (ent && s === 1) anN.push(...TAGE[0].vor);
       anN.push(t.rb, t.huette, ...t.nach, "wahl-" + s, "mehr-" + s, "projekt-" + s);
