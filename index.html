@@ -197,7 +197,7 @@ function glatt(pts) {
   }
   return d;
 }
-const OBEN = { 4: 20, 3: 292, 2: 508, 1: 722 }, UNTEN = 932;
+const OBEN = { 4: 4, 3: 292, 2: 508, 1: 722 }, UNTEN = 928;   
 const EY = { 1: 846, 2: 634, 3: 418, 4: 176 };
 const EX = { 1: [150, 320, 490, 660], 2: [1040, 870, 700, 530], 3: [170, 335, 500, 665], 4: [1060, 880] };
 const UEBERGANG = { 1: [1160, 690], 2: [70, 480], 3: [1150, 240] };
@@ -207,7 +207,7 @@ const EINLAUF = [["aufwaermen-ableiten", 265, 969, "r"], ["aufwaermen-integriere
 const hutMitte = s => [HUT[s][0] + HUT[s][2] / 2, HUT[s][1] + HUT[s][3] * .62];
 const flaechenG = el("g", {}), linien = el("g", {}), knotenG = el("g", {});
 const defs = el("defs", {});
-{ const cp = el("clipPath", { id: "rahmen" }, defs); el("rect", { x: 12, y: 20, width: 1176, height: UNTEN - 20, rx: 30 }, cp); }
+{ const cp = el("clipPath", { id: "rahmen" }, defs); el("rect", { x: 12, y: OBEN[4], width: 1176, height: UNTEN - OBEN[4], rx: 30 }, cp); }
 const boden = el("g", { "clip-path": "url(#rahmen)" }, flaechenG);
 const rand = (y0, ph) => { const p = []; for (let x = 12; x <= 1188; x += 49) p.push([x, y0 + 11 * Math.sin(x / 95 + ph) + 6 * Math.sin(x / 41 + 2 * ph)]); return p; };
 for (const s of [4, 3, 2, 1]) {
@@ -215,17 +215,19 @@ for (const s of [4, 3, 2, 1]) {
   el("path", { d: glatt(r) + ` L1188,${UNTEN} L12,${UNTEN} Z`, fill: hell(s) }, boden);
   if (s !== 4) el("path", { d: glatt(r), fill: "none", stroke: dunkel(s), "stroke-width": 2, opacity: .35 }, boden);
 }
-const KOPF = { 1: [40, 762, "start"], 2: [1160, 548, "end"], 3: [40, 332, "start"], 4: [1160, 62, "end"] };
+const KOPF = { 1: [40, 762, "start"], 2: [1160, 548, "end"], 3: [40, 332, "start"], 4: [1160, 70, "end"] };
 for (const s of [1, 2, 3, 4]) {
   const kg = el("g", {}, flaechenG), schild = el("rect", { rx: 14, fill: "#fff", opacity: .6 }, kg);
   const t = el("text", { x: KOPF[s][0], y: KOPF[s][1], class: "flname gross", fill: dunkel(s), "text-anchor": KOPF[s][2] }, kg); t.textContent = WANDERUNG[s].name;
   const u = el("text", { x: KOPF[s][0], y: KOPF[s][1] + 32, class: "taet", fill: dunkel(s), "text-anchor": KOPF[s][2] }, kg);
   u.textContent = STATIONEN[s].name.charAt(0).toLowerCase() + STATIONEN[s].name.slice(1);
-  const bb = kg.getBBox(); Object.entries({ x: bb.x - 14, y: bb.y - 6, width: bb.width + 28, height: bb.height + 12 }).forEach(([a, v]) => schild.setAttribute(a, v));
+  const mass = () => { const bb = t.getBBox(), bu = u.getBBox(), x0 = Math.min(bb.x, bu.x), x1 = Math.max(bb.x + bb.width, bu.x + bu.width);
+    Object.entries({ x: x0 - 14, y: bb.y - 4, width: x1 - x0 + 28, height: bu.y + bu.height - bb.y + 10 }).forEach(([a, v]) => schild.setAttribute(a, v)); };
+  mass(); document.fonts.ready.then(mass);
 }
-el("rect", { x: 12, y: 944, width: 1176, height: 50, rx: 22, fill: "#fff", stroke: css("weg-rand"), "stroke-width": 2, "stroke-dasharray": "8 6" }, flaechenG);
-{ const t = el("text", { x: 34, y: 960, class: "flname", style: "font-size:24px", fill: css("weg-tief") }, flaechenG); t.textContent = "Vor dem Start";
-  const t2 = el("text", { x: 34, y: 981, class: "unter" }, flaechenG); t2.textContent = "freiwillig, zum Aufwärmen";
+el("rect", { x: 12, y: 934, width: 1176, height: 64, rx: 22, fill: "#fff", stroke: css("weg-rand"), "stroke-width": 2, "stroke-dasharray": "8 6" }, flaechenG);
+{ const t = el("text", { x: 34, y: 962, class: "flname", style: "font-size:24px", fill: css("weg-tief") }, flaechenG); t.textContent = "Vor dem Start";   
+  const t2 = el("text", { x: 34, y: 986, class: "unter" }, flaechenG); t2.textContent = "freiwillig, zum Aufwärmen";
   const h = el("text", { x: 1166, y: 969, class: "unter", "text-anchor": "end" }, flaechenG); h.textContent = "Sonst direkt starten"; }
 const route = { fill: "none", stroke: css("weg"), "stroke-width": 4, "stroke-dasharray": "13 8", "stroke-linejoin": "round", "stroke-linecap": "round" };
 const zug = [];
