@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>So wandern Sie · Differentialgleichungen</title>
+<link rel="stylesheet" href="gemeinsam/dg.css">
+<style>
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; }
+.buehne { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.blatt { position: absolute; inset: 0; padding: 1rem 1.5rem .5rem; max-width: 78rem; margin: 0 auto; display: flex; flex-direction: column; overflow: auto;
+  transition: transform .35s ease, opacity .35s ease; }
+.blatt[data-lage="links"] { transform: translateX(-6%); opacity: 0; pointer-events: none; }
+.blatt[data-lage="rechts"] { transform: translateX(6%); opacity: 0; pointer-events: none; }
+.blatt h2 { display: flex; align-items: center; gap: .7rem; margin: 0 0 .25rem; font: 700 2.2rem/1 var(--hand); color: var(--weg); }
+.lead-z { display: flex; align-items: flex-start; gap: 1rem; }
+.lead-z .lead { flex: 1; }
+.lead-z .film { margin-left: auto; }
+.lead-z .film + .film { margin-left: 0; }
+.film { flex: none; display: flex; align-items: center; gap: .55rem; background: #fff; border: 1px solid var(--weg-rand); padding: .3rem .7rem; text-decoration: none; color: inherit; font-size: .85rem; line-height: 1.2; }
+.film .fa { color: var(--weg); font-size: 1rem; }
+.film small { display: block; color: var(--grau); font-size: .75rem; }
+.film.folgt { border-style: dashed; color: var(--grau); }
+a.film:hover { border-color: var(--weg); background: var(--weg-hell); }
+.blatt h2 .sq { width: 2.6rem; height: 2.6rem; font-size: 1.25rem; }
+.blatt .lead { margin: 0 0 1rem; color: #4a4640; max-width: 52rem; }
+.blatt .rest { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: safe center; }
+.leiste { flex: none; display: flex; align-items: center; justify-content: center; gap: .8rem; padding: .5rem 1rem .7rem; border-top: 1px solid var(--weg-rand); background: #fff; }
+.leiste button.pfeil { border: 1px solid var(--weg); background: var(--weg); color: #fff; border-radius: .45rem; padding: .4rem .9rem; font: 500 .9rem var(--text); cursor: pointer; display: flex; gap: .4rem; align-items: center; }
+.leiste button.pfeil:disabled { opacity: .3; cursor: default; }
+.punkte { display: flex; gap: .35rem; }
+.punkte button { border: 1px solid var(--weg-rand); background: var(--weg-hell); color: var(--weg-tief); border-radius: 1rem; padding: .25rem .7rem; font: 400 .82rem var(--text); cursor: pointer; }
+.punkte button[aria-current] { background: var(--weg); border-color: var(--weg); color: #fff; }
+.wege { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); column-gap: 1.1rem; }
+.weg { grid-row: span 4; display: grid; grid-template-rows: subgrid; border: 1px solid var(--weg-rand); border-radius: .7rem; background: #fff; padding: .8rem 1.1rem .75rem; }
+.weg .kopf { display: flex; align-items: center; justify-content: center; gap: .7rem; }
+.weg .kopf .sq { flex: none; width: 2.6rem; height: 2.6rem; font-size: 1.25rem; border-radius: .5rem; }
+.weg h3 { margin: 0; text-align: left; font: 700 1.6rem/1.05 var(--hand); color: var(--weg-tief); white-space: nowrap; }
+.weg .mit { text-align: left; font-size: .82rem; color: var(--grau); }
+.weg .wie { font-size: .93rem; padding: .55rem 0 .65rem; }
+.weg .fakten { display: grid; grid-template-columns: auto 1fr; gap: .45rem .6rem; align-items: start; border-top: 1.5px solid var(--weg-rand); padding-top: .55rem; font-size: .86rem; line-height: 1.38; }
+.weg .fakten + .fakten { border-top: 0; padding-top: .45rem; }
+.weg .fakten .fa { color: var(--weg); width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--weg-hell); display: grid; place-items: center; font-size: .8rem; }
+.weg .fakten b.hilfe { display: inline; text-transform: none; letter-spacing: 0; font-size: inherit; font-weight: 700; color: var(--weg-tief); }
+.weg .fakten b { display: block; font-weight: 500; color: var(--weg-tief); font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; }
+.rahmen { margin-top: .8rem; background: var(--weg-hell); border-radius: .5rem; padding: .6rem 1rem; font-size: .9rem; display: flex; gap: .7rem; align-items: center; }
+.rahmen .fa { color: var(--weg); font-size: 1.1rem; }
+.farben { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .8rem; }
+.farbe { border-radius: .6rem; background: #fff; border: 1px solid var(--weg-rand); border-top: 6px solid var(--c); padding: .8rem .8rem .9rem; display: flex; flex-direction: column; gap: .4rem; }
+.farbe .kz { width: 2.4rem; height: 2.4rem; font-size: 1.1rem; background: var(--c); }
+.farbe h3 { margin: 0; font: 700 1.45rem/1 var(--hand); color: var(--c); }
+.farbe p { margin: 0; font-size: .88rem; flex: 1; }
+.farbe .pack { font-size: .82rem; color: var(--grau); border-top: 1px dashed var(--weg-rand); padding-top: .4rem; }
+.farbe .pack b { color: var(--c); font-weight: 500; }
+.unten2 { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem; align-items: center; margin-top: 1.2rem; font-size: .92rem; }
+.akarte { background: #fff; border: 1px solid var(--weg-rand); border-left: 4px solid var(--fach); border-radius: .2rem; padding: .4rem .8rem .5rem; font-size: .85rem; min-width: 12rem; }
+.akarte .art { color: var(--fach); font-size: .8rem; }
+.akarte b { display: block; font-size: 1rem; }
+.akarte .wo { color: var(--grau); }
+.neu { display: inline-block; background: var(--weg); color: #fff; font-size: .7rem; font-weight: 500; padding: 0 .35rem; border-radius: .15rem; }
+.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+.gross { background: #fff; border: 1px solid var(--weg-rand); border-radius: .7rem; padding: 1rem 1.1rem; display: flex; gap: .9rem; }
+.gross .sq { width: 3.2rem; height: 3.2rem; font-size: 1.5rem; }
+.gross h3 { margin: 0 0 .25rem; font: 700 1.5rem/1 var(--hand); color: var(--weg-tief); }
+.gross p { margin: 0; font-size: .92rem; }
+.loesung { color: var(--weg); white-space: nowrap; font-weight: 500; }
+.arten-t { margin: 1.2rem 0 .5rem; font: 700 1.3rem var(--hand); color: var(--weg-tief); }
+.arten { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; }
+.art { background: var(--weg-hell); border-radius: .5rem; padding: .7rem .8rem; }
+.art h4 { margin: 0 0 .2rem; font: 700 1.3rem/1 var(--hand); color: var(--weg-tief); display: flex; align-items: center; gap: .45rem; }
+.art h4 .fa { font-size: .85rem; color: var(--weg); }
+.art p { margin: 0; font-size: .87rem; }
+.schilder { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+.schildgr { background: #fff; border: 1px solid var(--weg-rand); border-radius: .7rem; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.schildgr h3 { margin: 0; font: 700 1.5rem/1 var(--hand); color: var(--weg-tief); }
+.schildgr .zeile { display: flex; gap: .7rem; align-items: flex-start; }
+.schild { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 2px solid var(--weg); border-radius: .35rem; color: var(--weg); font-size: 1.05rem; }
+.schildgr .zeile b { display: block; font: 700 1.2rem/1.1 var(--hand); color: var(--tinte); }
+.schildgr .zeile span.t { font-size: .88rem; }
+.schildgr .frei { margin-top: auto; font-size: .8rem; color: var(--grau); border-top: 1px dashed var(--weg-rand); padding-top: .5rem; }
+.blicke { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .6rem; }
+.blicke span { display: inline-flex; align-items: center; gap: .35rem; border-radius: 1rem; padding: .25rem .7rem .25rem .3rem; background: #fff; border: 1.5px solid var(--c); font-size: .85rem; }
+.blicke span i { font-style: normal; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--c); color: #fff; display: grid; place-items: center; font-size: .65rem; }
+.ziel-bsp { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .35rem; font-size: .88rem; }
+.ziel-bsp li { display: flex; gap: .5rem; align-items: center; }
+.ziel-bsp .box { width: 1rem; height: 1rem; border: 1.5px solid var(--weg); border-radius: .15rem; flex: none; }
+.ziel-bsp .zur { margin-left: auto; color: var(--weg); font-size: .8rem; }
+.farben.vier { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+</style>
+</head>
+<body>
+
+<header class="kopf schmal">
+  <div class="innen">
+    <span class="wimmel" aria-hidden="true"></span>
+    <div class="titel-k">
+      <div class="modul">MA02.03 · Frühjahrssemester 2027</div>
+      <h1><a href="index.html">Differentialgleichungen</a></h1>
+    </div>
+    <nav aria-label="Nachschlagen">
+      <a href="index.html"><span class="fa">&#xf279;</span>Karte</a>
+      <a href="sowandern.html" aria-current="page"><span class="fa">&#xf14e;</span>So wandern Sie</a>
+      <a href="ausruestung.html"><span class="fa">&#xf6ec;</span>Ausrüstung</a>
+      <a href="ortslexikon.html"><span class="fa">&#xf3c5;</span>Ortslexikon</a>
+    </nav>
+  </div>
+</header>
+
+<div class="buehne">
+
+  <section class="blatt" id="b1" aria-label="Die Hüttentour">
+    <h2><span class="sq fa">&#xf14e;</span>Die Hüttentour</h2>
+    <p class="lead">Die Tour führt in vier Wanderungen von Hütte zu Hütte: Uferweg, Spurenweg, Dreiwegepass und Gipfelweg. Jede Wanderung hat eine Leitfrage. Die Route ist für alle dieselbe, nur das Tempo wählen Sie.</p>
+    <div class="rest">
+      <div class="wege">
+        <div class="weg">
+          <div class="kopf"><span class="sq fa">&#xf073;</span><div><h3>Blockwoche</h3><div class="mit">Di 30. März bis Fr 2. April 2027</div></div></div>
+          <div class="wie">Eine Wanderung pro Tag. Vormittags gehen Sie die Etappen, mittags kommen Sie in der Hütte an.</div>
+          <div class="fakten"><span class="fa">&#xf0ae;</span><span><b>So teilt sich die Arbeit</b>Vier Tage am Stück, jeden Tag eine Hütte. Am Freitag wiederholen Sie, lösen in der Prüfungsetappe selbst und machen das eigene Projekt fertig.</span></div>
+          <div class="fakten"><span class="fa">&#xf4fc;</span><span><b>Passt, wenn Sie</b>sich vier Tage freihalten können und gern ganz in ein Thema eintauchen.</span></div>
+        </div>
+        <div class="weg">
+          <div class="kopf"><span class="sq fa">&#xf4d7;</span><div><h3>Entzerrt</h3><div class="mit">über das Semester</div></div></div>
+          <div class="wie">Rund drei Wochen pro Wanderung. Wie Sie die Etappen auf die Wochen verteilen, entscheiden Sie mit Ihrer Gruppe.</div>
+          <div class="fakten"><span class="fa">&#xf0ae;</span><span><b>So teilt sich die Arbeit</b>Der Fahrplan sagt nur, bis wann Sie sinnvollerweise welche Hütte erreichen. Dort ist jeweils ein Meilenstein.</span></div>
+          <div class="fakten"><span class="fa">&#xf4fc;</span><span><b>Passt, wenn Sie</b>lieber in kleinen Stücken arbeiten oder in der Blockwoche keine Zeit haben.</span></div>
+        </div>
+        <div class="weg">
+          <div class="kopf"><span class="sq fa">&#xf554;</span><div><h3>Vor dem Start</h3><div class="mit">freiwillig</div></div></div>
+          <div class="wie">Zwei kurze Runden zum Aufwärmen: <b>Ableiten</b> und <b>Integrieren</b>.</div>
+          <div class="fakten"><span class="fa">&#xf0ae;</span><span><b>So teilt sich die Arbeit</b>Vorher oder nebenbei, so viel Sie brauchen. Wer sie nicht macht, startet direkt: Das Wichtige steht als Hilfe in den Etappen.</span></div>
+          <div class="fakten"><span class="fa">&#xf4fc;</span><span><b>Passt, wenn Sie</b>beim Ableiten oder Integrieren unsicher sind und auffrischen möchten.</span></div>
+        </div>
+      </div>
+      <div class="rahmen"><span class="fa">&#xf279;</span><span>Auf der <b>Karte</b> sehen Sie die ganze Tour. Rechts daneben steht der Fahrplan: Blockwoche oder entzerrt, mit allem, was an einem Tag oder in einer Woche dran ist.</span></div>
+    </div>
+  </section>
+
+  <section class="blatt" id="b2" aria-label="Ein Tag">
+    <h2><span class="sq fa">&#xf015;</span>Ein Tag: erst die Wanderung, dann die Hütte</h2>
+    <p class="lead">Jede Wanderung hat vier Etappen und endet in einer Hütte. Dort schauen Sie zurück, treffen Ihre Gruppe und arbeiten am eigenen Projekt.</p>
+    <div class="rest">
+      <div class="zwei">
+        <div class="gross"><span class="sq fa">&#xf6ec;</span><div><h3>Die Wanderung</h3><p>Vier Etappen, eine nach der anderen. Sie arbeiten im Wanderführer, zu den meisten Etappen gibt es ein Video. Jede Etappe hat eine eigene Frage, zusammen beantworten sie die Leitfrage des Tages.</p></div></div>
+        <div class="gross"><span class="sq fa">&#xf015;</span><div><h3>In der Hütte</h3><p>Zuerst der <b>Rückblick</b>, rund 15 Minuten. Dann der <b>Meilenstein</b> in der Kleingruppe, wann immer Ihre Gruppe ankommt, und ein <b>Musterprojekt</b>: eine Situation, an der Sie sehen, was Ihr eigenes Projekt als Nächstes braucht.</p><p style="margin-top:.5rem"><b>Wer mag:</b> Mehr üben, mit grösseren Aufgaben zum Tag, oder schon den nächsten Schritt im eigenen Projekt machen.</p></div></div>
+      </div>
+      <div class="arten-t">Der vierte Tag ist anders:</div>
+      <div class="arten">
+        <div class="art"><h4><span class="fa">&#xf2f9;</span>Wiederholen</h4><p>Was Sie auf den drei Wanderungen gelernt haben, noch einmal üben.</p></div>
+        <div class="art"><h4><span class="fa">&#xf46c;</span>Selbst lösen</h4><p>Die Prüfungsetappe: Sie lösen allein eine Differentialgleichung.</p></div>
+        <div class="art"><h4><span class="fa">&#xf0c0;</span>Hütte 4</h4><p>Das eigene Projekt wird fertig, und Ihre Gruppe präsentiert es.</p></div>
+        <div class="art"><h4><span class="fa">&#xf1e5;</span>Ausblickstour</h4><p>Zum Schluss ein Blick über die erste Ordnung hinaus: der Exponentialweg.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blatt" id="b3" aria-label="Unterwegs">
+    <h2><span class="sq fa">&#xf4d7;</span>Unterwegs: Etappen, Farben und Ausrüstung</h2>
+    <p class="lead">Die Farbe einer Etappe zeigt, woran Sie im Kern arbeiten. Unterwegs packen Sie Ausrüstung ein, die Sie später weiterverwenden.</p>
+    <div class="rest">
+      <div class="farben vier">
+        <div class="farbe" style="--c:var(--fach)"><span class="kz fa">&#xf02b;</span><h3>definieren</h3><p>Begriffe genau fassen: Was ist eine Differentialgleichung, was eine Lösung?</p></div>
+        <div class="farbe" style="--c:var(--zugang)"><span class="kz fa">&#xf06e;</span><h3>darstellen</h3><p>Gleichungen und Lösungen zeigen: im Wirkungsdiagramm, im Richtungsfeld, als Kurvenschar.</p></div>
+        <div class="farbe" style="--c:var(--beweis)"><span class="kz fa">&#xf0eb;</span><h3 style="color:var(--beweis-text)">begründen</h3><p>Zeigen, warum ein Weg trägt und wann er nicht mehr trägt.</p></div>
+        <div class="farbe" style="--c:var(--aktion)"><span class="kz fa">&#xf44b;</span><h3>anwenden</h3><p>Rechnen und lösen: simulieren, Schritt für Schritt annähern, exakt lösen.</p></div>
+      </div>
+      <div class="unten2">
+        <div>Welche Ausrüstung Sie einpacken, zeigt jede Wanderung auf ihrer ersten Seite, neben dem Vorwissen, das Sie mitbringen. Was <span class="neu">neu</span> ist, ist markiert. Auf der Seite <b>Ausrüstung</b> steht jedes Stück mit einer kurzen Erklärung und mit den Stellen, an denen es wiederkommt. Die Begriffe jeder Wanderung stehen im <b>Ortslexikon</b>.</div>
+        <div class="akarte"><div class="art"><span class="fa">&#xf06e;</span> darstellen</div><b>Richtungsfeld</b><div class="wo"><span class="fa" style="font-size:.7rem">&#xf3c5;</span> Spurenweg, Etappe 2</div><span class="neu" style="background:var(--zugang)">neu</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blatt" id="b4" aria-label="Selbst tun">
+    <h2><span class="sq fa">&#xf303;</span>Selbst tun</h2>
+    <p class="lead">Unterwegs arbeiten Sie mit Papier und Stift.</p>
+    <div class="rest">
+      <div class="zwei">
+        <div class="gross"><span class="sq fa">&#xf303;</span><div><h3>Auftrag</h3><p>Versuchen Sie es zuerst allein. Unten im Auftrag führt ein Link zur Lösung (<span class="loesung"><span class="fa">&#xf061;</span> Lösung</span>); auf Papier steht sie im Lösungsband unter derselben Nummer.</p></div></div>
+        <div class="gross"><span class="sq fa">&#xf11e;</span><div><h3>Zwischenziele in der Hütte</h3><p>In der Hütte stehen die Lernziele der Wanderung. Sie kreuzen an, was Sie sicher können; wo Sie unsicher sind, führt ein Pfeil zurück zur Etappe. Darunter steht, was neu ins <b>Ortslexikon</b> kommt.</p>
+          <ul class="ziel-bsp">
+            <li><span class="box"></span>ein Richtungsfeld zeichnen, lesen und zuordnen<span class="zur">← Etappe 2</span></li>
+            <li><span class="box"></span>einen Polygonzug rechnen und seinen Fehler erklären<span class="zur">← Etappe 3</span></li>
+          </ul></div></div>
+      </div>
+      <div class="arten-t">Im Kopf jedes Auftrags steht, was Sie tun:</div>
+      <div class="arten">
+        <div class="art"><h4><span class="fa">&#xf002;</span>Entdecken</h4><p>Selbst ausprobieren und etwas herausfinden, bevor es erklärt wird.</p></div>
+        <div class="art"><h4><span class="fa">&#xf6e3;</span>Erarbeiten</h4><p>Schritt für Schritt einen Begriff, eine Darstellung oder ein Verfahren aufbauen.</p></div>
+        <div class="art"><h4><span class="fa">&#xf44b;</span>Anwenden</h4><p>Nutzen, was Sie gelernt haben, und es sicher machen.</p></div>
+        <div class="art"><h4><span class="fa">&#xf05a;</span>Analysieren</h4><p>Rechenwege und Lösungen untersuchen und beurteilen.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blatt" id="b5" aria-label="Am Rand">
+    <h2><span class="sq fa">&#xf277;</span>Am Rand: Schilder</h2>
+    <p class="lead">Was online liegt, erreichen Sie mit einem Klick.</p>
+    <div class="rest">
+      <div class="schilder">
+        <div class="schildgr"><h3>Mehr sehen</h3>
+          <div class="zeile"><span class="schild fa">&#xf04b;</span><span><b>Video</b><span class="t">Das Video der Etappe, wenn Sie Hilfe brauchen oder es lieber hören.</span></span></div>
+          <div class="zeile"><span class="schild fa">&#xf108;</span><span><b>Applet</b><span class="t">Etwas zum Ausprobieren am Bildschirm, etwa ein Polygonzug mit wählbarer Schrittweite.</span></span></div>
+          <div class="frei">Gehört zum Weg.</div></div>
+        <div class="schildgr"><h3>Mehr tun</h3>
+          <div class="zeile"><span class="schild fa">&#xf1cd;</span><span><b>Mehr üben</b><span class="t">Weitere Aufgaben zur Etappe, gesammelt in der Hütte.</span></span></div>
+          <div class="frei">Freiwillig.</div></div>
+        <div class="schildgr"><h3>Anderswo auf dem Weg</h3>
+          <div class="zeile"><span class="schild fa">&#xf1da;</span><span><b>Schon gesehen</b><span class="t">Das kennen Sie schon und können dort nachschlagen.</span></span></div>
+          <div class="zeile"><span class="schild fa">&#xf04e;</span><span><b>Kommt wieder</b><span class="t">Das brauchen Sie später noch einmal.</span></span></div>
+          <div class="frei">Ein Klick führt zur Stelle.</div></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<nav class="leiste" aria-label="Blättern">
+  <button class="pfeil" id="zurueck"><span class="fa">&#xf053;</span>zurück</button>
+  <div class="punkte" id="punkte"></div>
+  <button class="pfeil" id="weiter">weiter<span class="fa">&#xf054;</span></button>
+</nav>
+
+<script>
+const BL = [...document.querySelectorAll(".blatt")];
+const NAMEN = ["Die Tour", "Ein Tag", "Unterwegs", "Selbst tun", "Am Rand"];
+const punkte = document.getElementById("punkte");
+NAMEN.forEach((n, i) => { const b = document.createElement("button"); b.textContent = n; b.onclick = () => gehe(i); punkte.appendChild(b); });
+let jetzt = 0;
+function gehe(i) {
+  jetzt = Math.max(0, Math.min(BL.length - 1, i));
+  BL.forEach((b, j) => { b.dataset.lage = j < jetzt ? "links" : j > jetzt ? "rechts" : "da"; b.setAttribute("aria-hidden", j !== jetzt); });
+  [...punkte.children].forEach((b, j) => b.toggleAttribute("aria-current", j === jetzt));
+  document.getElementById("zurueck").disabled = jetzt === 0;
+  document.getElementById("weiter").disabled = jetzt === BL.length - 1;
+  history.replaceState(null, "", "#" + (jetzt + 1));
+}
+document.getElementById("zurueck").onclick = () => gehe(jetzt - 1);
+document.getElementById("weiter").onclick = () => gehe(jetzt + 1);
+document.addEventListener("keydown", e => { if (e.key === "ArrowRight") gehe(jetzt + 1); if (e.key === "ArrowLeft") gehe(jetzt - 1); });
+gehe((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>

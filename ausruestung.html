@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ausrüstung · Differentialgleichungen</title>
+<link rel="stylesheet" href="gemeinsam/dg.css">
+<style>
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; }
+main { flex: 1; min-height: 0; max-width: 78rem; width: 100%; margin: 0 auto; padding: 1rem 1.5rem 1.2rem;
+  display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1.4rem; }
+.links { display: flex; flex-direction: column; min-height: 0; }
+.links h2 { margin: 0; font: 700 2.1rem/1 var(--hand); }
+.links .unter { color: var(--grau); margin: .45rem 0 1.3rem; max-width: 46rem; }
+.arten { display: grid; gap: 1.05rem; }
+.art { --c: var(--weg); }
+.art h3 .gb { width: .9rem; height: .9rem; border-radius: 2px; background: var(--g); flex: none; }
+.art h3 { margin: 0 0 .45rem; display: flex; align-items: center; gap: .5rem; font: 700 1.25rem/1 var(--hand); color: var(--c); border-bottom: 1.5px solid var(--c); padding-bottom: .25rem; }
+.art h3 .kz { background: var(--c); width: 1.5rem; height: 1.5rem; font-size: .75rem; }
+.art h3 small { font: 400 .8rem var(--text); color: var(--grau); margin-left: .3rem; }
+.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(12.2rem, 1fr)); gap: .3rem .4rem; }
+.chip { all: unset; box-sizing: border-box; cursor: pointer; background: color-mix(in srgb, var(--c) 7%, #fff); border-left: 3px solid var(--c);
+  padding: .22rem .45rem; font-size: .86rem; line-height: 1.3; font-weight: 500; border-radius: 2px; white-space: nowrap; }
+.chip:hover, .chip:focus-visible { background: color-mix(in srgb, var(--c) 16%, #fff); }
+.chip[aria-current="true"] { background: var(--c); color: #fff; }
+.chip .fa { font-size: .62rem; margin-left: .3rem; opacity: .7; }
+.eintrag { --c: var(--weg); background: #fff; border: 1px solid var(--weg-rand); border-radius: 2px;
+  display: flex; flex-direction: column; min-height: 0; }
+.eintrag .ek { padding: .75rem 1.1rem .7rem; }
+.eintrag .ek .art-z { display: flex; align-items: center; gap: .45rem; font-size: .85rem; font-weight: 500; margin-bottom: .45rem; }
+.eintrag .ek .art-z .kz { background: var(--c); width: 1.5rem; height: 1.5rem; font-size: .72rem; }
+.eintrag .ek h3 { margin: 0 -1.1rem; padding: .45rem 1.1rem .4rem; background: var(--c); color: #fff; font: 700 1.6rem/1.1 var(--hand); overflow-wrap: anywhere; }
+.eintrag .et { padding: .2rem 1.1rem .8rem; font-size: .95rem; overflow: auto; }
+.eintrag .et p { margin: 0 0 .45rem; line-height: 1.45; }
+.eintrag .et p.lead { font-size: .97rem; font-weight: 500; color: var(--tinte); padding-left: .7rem; border-left: 3px solid var(--c); }
+.eintrag .wo { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem .3rem; }
+.eintrag .wo a { display: inline-block; text-decoration: none; background: var(--weg-hell); border: 1px solid var(--weg-rand); padding: 0 .4rem; border-radius: 2px; font-size: .8rem; color: var(--weg-tief); }
+.eintrag .wo a:hover { border-color: var(--weg); }
+.eintrag .wo .aus { display: inline-block; border: 1px dashed var(--weg-rand); padding: 0 .4rem; font-size: .8rem; color: var(--grau); border-radius: 2px; }
+.eintrag .wo .rest { font-size: .8rem; color: var(--grau); }
+.eintrag dl { margin: 0; padding: .7rem 1.1rem .9rem; border-top: 1px solid var(--weg-rand); font-size: .88rem; display: grid; grid-template-columns: 1fr; gap: .15rem; margin-top: auto; }
+.eintrag dd + dt { margin-top: .4rem; }
+.eintrag dt { color: var(--grau); white-space: nowrap; }
+.eintrag dt .fa { width: 1rem; color: var(--weg); }
+.eintrag dd { margin: 0; }
+.eintrag dd a { color: var(--weg-tief); }
+.eintrag .pdf { padding: 0 1.1rem .6rem; font-size: .8rem; color: var(--grau); }
+.m { font-style: italic; white-space: nowrap; }
+@media (max-width: 62rem) { main { grid-template-columns: 1fr; } .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+
+<header class="kopf schmal">
+  <div class="innen">
+    <span class="wimmel" aria-hidden="true"></span>
+    <div class="titel-k">
+      <div class="modul">MA02.03 · Frühjahrssemester 2027</div>
+      <h1><a href="index.html">Differentialgleichungen</a></h1>
+    </div>
+    <nav aria-label="Nachschlagen">
+      <a href="index.html"><span class="fa">&#xf279;</span>Karte</a>
+      <a href="sowandern.html"><span class="fa">&#xf14e;</span>So wandern Sie</a>
+      <a href="ausruestung.html" aria-current="page"><span class="fa">&#xf6ec;</span>Ausrüstung</a>
+      <a href="ortslexikon.html"><span class="fa">&#xf3c5;</span>Ortslexikon</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="links">
+    <h2>Ausrüstung</h2>
+    <p class="unter">Was Sie unterwegs einpacken, geordnet nach der Wanderung, auf der es dazukommt. Die Farbe zeigt die Etappe: definieren, darstellen, begründen oder anwenden. Ein Klick zeigt das Stück mit Erklärung und wo es wiederkommt.</p>
+    <div class="arten" id="arten"></div>
+  </div>
+  <article class="eintrag" id="eintrag" aria-live="polite"></article>
+</main>
+
+<script src="gemeinsam/nachschlagen.js"></script>
+<script>
+const ICON = { fach: "\uf02b", zugang: "\uf06e", beweis: "\uf0eb", aktion: "\uf44b" };
+const TAET = { fach: "definieren", zugang: "darstellen", beweis: "begründen", aktion: "anwenden" };
+const farbe = f => f === "beweis" ? "var(--beweis)" : `var(--${f})`;
+const textfarbe = f => f === "beweis" ? "var(--beweis-text)" : `var(--${f})`;
+function absaetze(text) {
+  const saetze = text.split(/(?<=[.?!])\s+(?=[A-ZÄÖÜ«])(?![^<]*<\/span>)/);
+  let h = `<p class="lead">${saetze.shift()}</p>`;
+  for (let i = 0; i < saetze.length; i += 2) h += `<p>${saetze.slice(i, i + 2).join(" ")}</p>`;
+  return h;
+}
+const tourliste = s => `<span class="wo">${s.split(/\s·\s/).map(x => `<span class="aus">${x}</span>`).join("")}</span>`;
+const arten = document.getElementById("arten");
+ARTEN.forEach(a => {
+  const st = STUECKE.filter(s => s.art === a.titel);
+  const d = document.createElement("section");
+  d.className = "art"; d.style.setProperty("--c", `var(--${a.gebiet}t)`); d.style.setProperty("--g", `var(--${a.gebiet})`);
+  d.innerHTML = `<h3><span class="gb"></span>${a.titel}<small>${a.satz}</small></h3>
+    <div class="chips">${st.map(s => `<button class="chip" data-key="${s.key}" style="--c:${farbe(s.farbe)}" title="${s.name} · ${TAET[s.farbe]}">${s.name}</button>`).join("")}</div>`;
+  arten.appendChild(d);
+});
+function zeige(key) {
+  const s = STUECKE.find(x => x.key === key || x.name === key) || STUECKE[0];
+  const e = document.getElementById("eintrag");
+  e.style.setProperty("--c", farbe(s.farbe));
+  e.innerHTML = `<div class="ek"><div class="art-z" style="color:${textfarbe(s.farbe)}"><span class="kz fa">${ICON[s.farbe]}</span>${s.art} · ${TAET[s.farbe]}</div><h3>${s.name}</h3></div>
+    <div class="et">${absaetze(s.text)}</div>
+    <dl><dt><span class="fa">&#xf3c5;</span>Eingeführt</dt><dd>${tourliste(s.eingefuehrt)}</dd>
+        <dt><span class="fa">&#xf4d7;</span>Kommt wieder</dt><dd>${tourliste(s.wieder)}</dd></dl>`;
+  document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-current", c.dataset.key === s.key));
+  history.replaceState(null, "", "#" + s.key);
+}
+arten.addEventListener("click", ev => { const c = ev.target.closest(".chip"); if (c) zeige(c.dataset.key); });
+const vonHash = () => zeige(decodeURIComponent(location.hash.slice(1)));
+addEventListener("hashchange", vonHash);
+vonHash();
+</script>
+</body>
+</html>

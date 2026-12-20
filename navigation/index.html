@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navigation · Differentialgleichungen</title>
+<link rel="stylesheet" href="../gemeinsam/dg.css">
+<style>
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; }
+main { flex: 1; min-height: 0; width: 100%; max-width: 78rem; margin: 0 auto; padding: 1.2rem 1.5rem 1.6rem; box-sizing: border-box;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto; align-content: start; gap: 1.2rem; }
+.breit { grid-column: span 2; }
+.inhalt.zwei { grid-template-columns: 1fr 1fr; }
+.inhalt.zwei { align-items: start; }
+.spalte { display: grid; gap: .5rem; }
+a.ein.neu { border-left-color: #B5462F; }
+a.ein.neu .sy { background: #fff; color: #B5462F; border: 1.5px solid #B5462F; }
+a.ein .sy { flex: none; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; background: var(--weg); color: #fff; font-size: 1.2rem; }
+a.ein { min-height: 3.9rem; box-sizing: border-box; }
+.kasten { background: var(--weg-hell); border: 1px solid var(--weg-rand); display: flex; flex-direction: column; min-height: 0; }
+.kasten h3 { margin: 0; background: var(--weg); color: #fff; font: 700 1.4rem/1 var(--hand); padding: .45rem .8rem .4rem; display: flex; align-items: center; gap: .5rem; }
+.kasten h3 .fa { font-size: 1rem; }
+.kasten .inhalt { padding: .7rem; display: grid; gap: .5rem; align-content: start; flex: 1; }
+.gel { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: .7rem; padding: .7rem; flex: 1; min-height: 0; }
+a.gelaende { display: flex; flex-direction: column; justify-content: center; gap: .9rem; text-decoration: none; color: inherit;
+  background: #fff; border: 1px solid var(--weg-rand); border-left: 6px solid var(--weg); padding: 1.2rem 1.6rem; }
+a.gelaende:hover { border-color: var(--weg); }
+.gelaende .oben { display: flex; align-items: center; gap: 1.1rem; }
+.gelaende .berg { flex: none; width: 4.4rem; height: 4.4rem; display: grid; place-items: center; background: var(--weg); color: #fff; font-size: 2rem; }
+.gelaende b { display: block; font: 700 2.6rem/1 var(--hand); color: var(--weg-tief); }
+.gelaende small { display: block; color: var(--grau); font-size: .92rem; margin-top: .35rem; }
+.gelaende .los { align-self: flex-end; color: var(--weg); font-weight: 500; font-size: .95rem; }
+.dazu { display: grid; gap: .5rem; align-content: center; }
+.dazu a.ein { min-height: 3.1rem; }
+.dazu a.ein .n { white-space: nowrap; }
+.dazu a.ein .sy { flex: none; width: 2.2rem; height: 2.2rem; display: grid; place-items: center; background: var(--weg-hell); color: var(--weg); font-size: 1rem; }
+a.ein { display: flex; align-items: center; gap: .7rem; min-height: 3.6rem; padding: .35rem .7rem .35rem .5rem; background: #fff; border: 1px solid var(--weg-rand); border-left: 6px solid var(--weg); text-decoration: none; color: inherit; }
+a.ein:hover { border-color: var(--weg); }
+a.ein img { flex: none; width: 2.6rem; height: 2.6rem; object-fit: contain; }
+a.ein .n { display: block; font: 700 1.25rem/1.05 var(--hand); color: var(--tinte); }
+a.ein .f { display: block; font-size: .78rem; color: var(--grau); line-height: 1.3; margin-top: .1rem; }
+a.ein .pf { margin-left: auto; color: var(--weg); }
+a.ein.wo .k { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 3px solid var(--weg); display: grid; place-items: center; font: 700 1.05rem var(--hand); background: #fff; }
+.hinweis { margin: 0; font-size: .8rem; color: var(--grau); }
+body { background: #F4F2EE; }
+.kasten { background: #fff; border: 1px solid #E2DED6; border-top: 4px solid var(--a); border-radius: .5rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.kasten h3 { background: none; color: var(--tinte); padding: .6rem .85rem .2rem; font-size: 1.45rem; }
+.kasten h3 .fa { color: var(--a); font-size: 1.05rem; }
+a.ein { background: #fff; border: 1px solid #E2DED6; border-left: 4px solid var(--a); border-radius: .35rem; }
+a.ein:hover { border-color: var(--a); background: color-mix(in srgb, var(--a) 6%, #fff); }
+a.ein .pf { color: #9A968E; }
+a.ein:hover .pf { color: var(--a); }
+a.ein .sy { background: var(--a); border-radius: .3rem; }
+a.ein.wo .k { border-color: var(--a); color: var(--a); }
+.hinweis { color: #6B6B6B; }
+.kasten { border-top: 0; }
+.kasten h3 { background: var(--weg-tief); color: #fff; padding: .5rem .85rem .45rem; border-radius: .5rem .5rem 0 0; font-size: 1.4rem; }
+.kasten h3 .fa { color: #fff; font-size: 1rem; }
+.kasten .inhalt { padding-top: .75rem; }
+.kasten, a.ein, a.ein .sy { border-radius: 0; }
+.kasten h3 { background: var(--a); border-radius: 0; }
+@media (max-width: 60rem) { html, body { height: auto; } main, .gel { grid-template-columns: 1fr; } .breit { grid-column: auto; } }
+a.ein.aus { opacity: .55; cursor: default; }
+a.ein.aus:hover { transform: none; box-shadow: none; }
+a.ein.wo .k.fa { font: 900 .95rem "FA"; }
+</style>
+</head>
+<body>
+
+<header class="kopf schmal">
+<div class="innen">
+<span class="wimmel" aria-hidden="true"></span>
+<div class="titel-k">
+<div class="modul">MA02.03 · Frühjahrssemester 2027</div>
+<h1>Differentialgleichungen</h1>
+</div>
+</div>
+</header>
+
+<main>
+<section style="--a:var(--weg)" class="kasten">
+<h3><span class="fa">&#xf6fc;</span>Ins Gelände</h3>
+<div class="inhalt">
+<a class="ein karte" href="../index.html"><span class="sy fa">&#xf6fc;</span><span><span class="n">Zur Karte</span><span class="f">Die Hüttentour: alle Wanderungen und Hütten</span></span><span class="pf fa">&#xf054;</span></a>
+</div>
+</section>
+
+<section style="--a:#0065A9" class="kasten breit">
+<h3><span class="fa">&#xf073;</span>Diese Woche und Aktuelles</h3>
+<div class="inhalt zwei">
+<div class="spalte">
+<a class="ein wo" href="../index.html"><span class="k fa">&#xf554;</span><span><span class="n">Vor dem Start</span><span class="f">Aufwärmen: Ableiten und Integrieren, freiwillig</span></span><span class="pf fa">&#xf054;</span></a>
+<a class="ein wo" href="../index.html"><span class="k">1</span><span><span class="n">Uferweg</span><span class="f">Wie wird aus einer Situation eine Gleichung?</span></span><span class="pf fa">&#xf054;</span></a>
+<p class="hinweis">Entzerrt beginnt Woche 1 am Mo 1. März. Die Blockwoche läuft von Di 30. März bis Fr 2. April.</p>
+</div>
+<div class="spalte aktuell">
+<p class="hinweis">Zurzeit keine besonderen Hinweise.</p>
+</div>
+</div>
+</section>
+
+<section style="--a:#007D57" class="kasten">
+<h3><span class="fa">&#xf1cd;</span>Hilfe holen</h3>
+<div class="inhalt">
+<a class="ein aus" aria-disabled="true"><img src="gemeinsam/symbole/meilensteine.png" alt=""><span><span class="n">Meilensteine</span><span class="f">in der Kleingruppe, buchen über Moodle · folgt</span></span><span class="pf fa">&#xf054;</span></a>
+<a class="ein aus" aria-disabled="true"><img src="gemeinsam/symbole/frageforum.png" alt=""><span><span class="n">Frageforum</span><span class="f">im Moodle-Kurs · Link folgt</span></span><span class="pf fa">&#xf054;</span></a>
+<a class="ein aus" aria-disabled="true"><img src="gemeinsam/symbole/termine.png" alt=""><span><span class="n">Projektberatung</span><span class="f">Termine und Ort · folgt</span></span><span class="pf fa">&#xf054;</span></a>
+</div>
+</section>
+
+<section style="--a:#A6083D" class="kasten">
+<h3><span class="fa">&#xf4fc;</span>Was gilt</h3>
+<div class="inhalt">
+<a class="ein aus" aria-disabled="true"><img src="gemeinsam/symbole/leistungsnachweis.png" alt=""><span><span class="n">Verpflichtungen</span><span class="f">Meilensteine, Prüfungsetappe, eigenes Projekt · folgt</span></span><span class="pf fa">&#xf054;</span></a>
+<a class="ein" href="../index.html"><img src="gemeinsam/symbole/fahrplan.png" alt=""><span><span class="n">Fahrplan</span><span class="f">Blockwoche oder entzerrt, neben der Karte</span></span><span class="pf fa">&#xf054;</span></a>
+</div>
+</section>
+
+<section style="--a:#9867A5" class="kasten">
+<h3><span class="fa">&#xf0a1;</span>Informiert bleiben</h3>
+<div class="inhalt">
+<a class="ein" href="../sowandern.html"><img src="gemeinsam/symbole/infos.png" alt=""><span><span class="n">So wandern Sie</span><span class="f">Wie die Hüttentour aufgebaut ist</span></span><span class="pf fa">&#xf054;</span></a>
+<a class="ein aus" aria-disabled="true"><img src="gemeinsam/symbole/ankuendigungen.png" alt=""><span><span class="n">Ankündigungen</span><span class="f">im Moodle-Kurs · Link folgt</span></span><span class="pf fa">&#xf054;</span></a>
+</div>
+</section>
+</main>
+
+</body>
+</html>
