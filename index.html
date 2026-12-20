@@ -28,6 +28,7 @@ main > .gelaende { height: 100%; aspect-ratio: 1200 / 1000; max-width: calc(min(
 #karte .knoten:hover circle.ring, #karte .knoten:focus circle.ring { fill: var(--weg-hell); stroke-width: 7; }
 #karte .knoten:focus { outline: none; }
 #karte .nr { font: 700 30px var(--hand); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+#karte .nr.fa { font: 900 21px "FA"; }
 #karte .ic { font-family: "FA"; font-weight: 900; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 #karte .name { font: 700 28px var(--hand); dominant-baseline: central; }
 #karte .name.klein { font-size: 24px; }
@@ -318,11 +319,13 @@ function etappe(s, n, x, y, name) {
   el("circle", { cx: x, cy: y, r: 24, class: "puls" }, g);
   el("circle", { cx: x, cy: y, r: 24, class: "ring", stroke: farbe, style: "stroke-width:4" }, g);
   if (pruef) el("circle", { cx: x, cy: y, r: 31, fill: "none", stroke: farbe, "stroke-width": 2 }, g);
-  const t = el("text", { x, y: y + 2, class: "nr", fill: farbe, "font-size": 26 }, g); t.textContent = n;
-  const w = name.split(" "), m = Math.ceil(w.length / 2), zeilen = w.length > 2 ? [w.slice(0, m).join(" "), w.slice(m).join(" ")] : [name];
+  const zch = W.zeichen && W.zeichen[n];
+  const t = el("text", { x, y: y + 2, class: zch ? "nr fa" : "nr", fill: farbe, "font-size": zch ? 20 : 26 }, g); t.textContent = zch || n;
+  const w = name.split(" "); let zeilen = [name];
+  if (w.length > 2) { let best = Infinity; for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(" "), b = w.slice(i).join(" "), l = Math.max(a.length, b.length); if (l < best) { best = l; zeilen = [a, b]; } } }
   zeilen.forEach((z, i) => { const l = el("text", { x, y: y + (pruef ? 50 : 44) + i * 20, class: "etname", "text-anchor": "middle", fill: farbe }, g); l.textContent = z; });
-  if (pruef) { const u = el("text", { x, y: y + 72, class: "unter", "text-anchor": "middle" }, g); u.textContent = "Eigenleistung, allein"; }
-  const tip = `Etappe ${n}: ${name}` + (pruef ? " · Prüfungsetappe, Eigenleistung" : "");
+  if (pruef) { const u = el("text", { x, y: y + 72, class: "unter", "text-anchor": "middle" }, g); u.textContent = "Prüfungsetappe"; }
+  const tip = `Etappe ${n}: ${name}` + (pruef ? " · Prüfungsetappe" : "");
   el("title", {}, g).textContent = tip; g.setAttribute("aria-label", tip);
   const los = () => etappeVorschau(s, n);
   g.addEventListener("click", los); g.addEventListener("keydown", e => { if (e.key === "Enter") los(); });
@@ -330,7 +333,7 @@ function etappe(s, n, x, y, name) {
 }
 function etappeVorschau(s, n) {
   const W = WANDERUNG[s], pruef = W.pruefung === n;
-  textVorschau(`Tag ${s} · ${WANDERUNG[s].name} · Etappe ${n} von ${W.etappen.length}`, W.etappen[n - 1], pruef ? "Prüfungsetappe: eine Differentialgleichung selbst lösen, allein." : "",
+  textVorschau(`Tag ${s} · ${WANDERUNG[s].name} · Etappe ${n} von ${W.etappen.length}`, W.etappen[n - 1], pruef ? "Prüfungsetappe: eine Differentialgleichung selbst lösen." : "",
     `<p>${W.vorschlag ? "Der Name ist vorläufig. " : ""}<i>Die Seite folgt.</i></p><p class="adr">…/differentialgleichungen/${W.k}/#etappe-${n}</p>`);
 }
 function huette(s, alle, wermag) {
@@ -354,6 +357,12 @@ function huette(s, alle, wermag) {
   g.addEventListener("click", los); g.addEventListener("keydown", e => { if (e.key === "Enter") los(); });
   knEl["huette-" + s] = g;
   [...alle, ...(wermag || [])].forEach(([k]) => { knEl[k] = g; });   
+}
+function aufwaermVorschau() {
+  const html = `<ul class="hl">${TAGE[0].vor.map(k => `<li><a data-h="${k}"><span class="fa">${ZEICHEN.einlauf}</span> <b>${WEGE[k][0]}</b></a></li>`).join("")}</ul>` +
+    "<p>Freiwillig. Wer beim Ableiten oder Integrieren unsicher ist, kann hier auffrischen, vorher oder nebenbei.</p>";
+  textVorschau("Wochen 1–3 · wer mag", "Aufwärmen", "Ableiten und Integrieren auffrischen", html);
+  document.getElementById("v-body").querySelectorAll("a[data-h]").forEach(a => a.onclick = () => { document.getElementById("vorschau").close(); vorschau(a.dataset.h); });
 }
 function hutVorschau(s, alle, wermag) {
   const zeile = ([k, z, name]) => `<li><a data-h="${k}"><span class="fa">${z}</span> <b>${name}</b></a></li>`;
@@ -446,7 +455,7 @@ function zeigeTag() {
     tagfrage(box, S.frage);
     const [li, re] = spalten(box);
     const W = WANDERUNG[s];
-    block(li, V, W.etappen.map((n, i) => st(st(mitK(zl(nrK(i + 1), n, W.pruefung === i + 1 ? "Prüfungsetappe, Eigenleistung, allein" : `Etappe ${i + 1}`,
+    block(li, V, W.etappen.map((n, i) => st(st(mitK(zl(W.zeichen && W.zeichen[i + 1] ? faK(W.zeichen[i + 1]) : nrK(i + 1), n, W.pruefung === i + 1 ? "Prüfungsetappe" : `Etappe ${i + 1}`,
       () => etappeVorschau(s, i + 1), s), `etappe-${s}-${i + 1}`), "stark"), "et")));
     anV.push(...W.etappen.map((_, i) => `etappe-${s}-${i + 1}`));
     if (s === 4) {
@@ -463,7 +472,9 @@ function zeigeTag() {
       else t.nach.forEach(k => z.push(st(wegZ(k, s, faK(ZEICHEN.muster), k === "bonbonweg" ? "Musterprojekt, mit dem Kompass" : "Musterprojekt"), "stark")));
       block(re, N, z);
       block(re, "wer mag", [st(rundeZ("mehr-" + s, s, faK(ZEICHEN.mehr), "Mehr üben", "zu den Etappen"), "leise"),
-        st(rundeZ("projekt-" + s, s, faK("&#xf0c0;", " gestr"), "Projekt", S.projekt), "leise")]);
+        st(rundeZ("projekt-" + s, s, faK("&#xf0c0;", " gestr"), "Projekt", S.projekt), "leise"),
+        ...(ent && s === 1 ? [st(mitK(zl(faK(ZEICHEN.einlauf, " gestr"), "Aufwärmen", "Ableiten, Integrieren", aufwaermVorschau), "aufwaermen"), "leise")] : [])]);
+      if (ent && s === 1) anN.push(...TAGE[0].vor);
       anN.push(t.rb, t.huette, ...t.nach, "wahl-" + s, "mehr-" + s, "projekt-" + s);
     }
     if (ent && e.nur) box.querySelectorAll(".spalten .zl").forEach(b => { if (!e.nur.includes(b.dataset.k)) b.classList.add("blass"); });

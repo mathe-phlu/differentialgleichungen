@@ -43,8 +43,9 @@ var WEGE = {
 var WANDERUNG = {
   1: { k: "uferweg", name: "Uferweg", etappen: ["Was wird aus den Fischen?", "Warum verläuft es so?", "Vom Rechenschritt zur Gleichung", "Was ist eine Differentialgleichung?"] },
   2: { k: "spurenweg", name: "Spurenweg", vorschlag: true, etappen: ["Was heisst lösen?", "Das Richtungsfeld", "Der Polygonzug", "Üben und vergleichen"] },
-  3: { k: "dreiwegepass", name: "Dreiwegepass", vorschlag: true, etappen: ["Trennung", "Variation der Konstanten", "Partikulär plus homogen", "Üben und vergleichen"] },
-  4: { k: "gipfelweg", name: "Gipfelweg", vorschlag: true, etappen: ["Üben", "Selbst lösen"], pruefung: 2 },
+  3: { k: "dreiwegepass", name: "Dreiwegepass", vorschlag: true, etappen: ["Trennung der Variablen", "Variation der Konstanten", "Partikulär plus homogen", "Üben und vergleichen"] },
+  4: { k: "gipfelweg", name: "Gipfelweg", vorschlag: true, etappen: ["Wiederholen", "Selbst lösen"], pruefung: 2,
+    zeichen: { 1: "\uf2f9", 2: "\uf46c" } },
 };
 var TAGE = [
   { s: 0, titel: "Vor der Blockwoche", daten: "bis Mo 29.3.",
@@ -63,11 +64,11 @@ var TAGE = [
 var ENTZERRT = [
   { nr: 0, bis: "2027-02-28", s: 0, hinweis: "Freiwillig, zum Aufwärmen. Gruppen bilden, bevor Woche 1 beginnt." },
   { nr: "1–3", von: "2027-03-01", bis: "2027-03-19", s: 1, ziel: "Hütte 1 bis Fr 19.3.",
-    hinweis: "Vier Etappen in drei Wochen. Wie die Gruppe sie verteilt, entscheidet sie selbst. In Hütte 1 ist Meilenstein 1." },
+    hinweis: "Vier Etappen in drei Wochen, frei verteilt. In Hütte 1 ist Meilenstein 1." },
   { nr: "4–6", von: "2027-03-22", bis: "2027-04-23", s: 2, ziel: "Hütte 2 bis Fr 23.4.",
     hinweis: "Dazwischen liegt die Osterpause (27.3.–11.4.), in der auch die Blockwoche läuft. In Hütte 2 ist Meilenstein 2." },
   { nr: "7–9", von: "2027-04-26", bis: "2027-05-14", s: 3, ziel: "Hütte 3 bis Fr 14.5.",
     hinweis: "In Hütte 3 ist Meilenstein 3." },
   { nr: "10–12", von: "2027-05-17", bis: "2027-06-04", s: 4, ziel: "Hütte 4 bis Fr 28.5.",
-    hinweis: "Üben, dann selbst lösen (Eigenleistung). In Hütte 4 wird das eigene Projekt fertig. Woche 12: Präsentation und Ausblickstour. Mo 17.5. ist Pfingstmontag." },
+    hinweis: "Wiederholen, dann die Prüfungsetappe «Selbst lösen». In Hütte 4 wird das eigene Projekt fertig. Woche 12: Präsentation und Ausblickstour. Mo 17.5. ist Pfingstmontag." },
 ];
