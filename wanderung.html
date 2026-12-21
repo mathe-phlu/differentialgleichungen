@@ -40,7 +40,11 @@ main { max-width: 78rem; margin: 0 auto; padding: .9rem 1.5rem 1.5rem; }
 .weg .mit { font-size: .8rem; color: var(--grau); }
 .weg p { margin: .2rem .9rem .7rem; font-size: .88rem; color: #4a4640; }
 .weg .mit { display: inline-block; margin-top: .25rem; font-size: .72rem; line-height: 1.2; color: var(--weg-tief); background: #f6f1e7; border: 1px solid var(--weg-rand); border-radius: 2px; padding: .15rem .45rem; white-space: nowrap; }
-.weg .oben { align-items: flex-start; }
+.weg .oben { align-items: center; }
+.weg .mit { display: block; margin-top: 0; border-radius: .35rem; padding: .2rem .45rem; text-align: left; white-space: nowrap; }
+.weg .zeile { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .1rem .8rem .5rem; }
+.weg .zeile .wie { padding: 0; margin: 0; }
+.weg .oben h4 { flex: 1 1 auto; min-width: 0; }
 .weg .wie { border: 0; background: none; color: var(--weg); font: 500 .8rem var(--text); cursor: pointer; padding: 0 0 .5rem; }
 .weg .wie:hover { text-decoration: underline; }
 .punkte { margin: 0; padding-left: 1.1rem; }
@@ -169,6 +173,9 @@ function etappenSatz(F, n) {
 }
 function etappeFenster(s, n) {
   const F = FUEHRER[s], W = WANDERUNG[s], name = W.etappen[n - 1];
+  const z = !F && ZIELE[s] && ZIELE[s][n - 1];
+  if (z) return fenster(esc(name), `<p style="margin:0"><b>Am Ende der Etappe</b> können Sie ${esc(z.ziel)}</p><p class="klein">Die Beschreibung der Etappe folgt.</p>`,
+    ICON[z.f], `Etappe ${n} · ${KNAME[z.f]}`, FARBIG ? css(z.f === "beweis" ? "beweis-text" : z.f) : "");
   if (!F) return fenster(esc(name), "<p style='margin:0'><i>Die Seite folgt.</i></p>", "", `Etappe ${n}`);
   const e = F.etappen[n - 1];
   fenster(esc(name), `<p style="margin:0">${etappenSatz(F, n)}</p>
@@ -216,7 +223,7 @@ const WIE = [
   ["Die vier Videos der Wanderung als Playlist.", "Erst alle Videos, dann die Aufträge in einem Termin oder zwei kürzeren.", "Die Lösungen wie in der Wandermappe."]];
 const ECK = new URLSearchParams(location.search).get("eck") === "1";
 function zeige() {
-  const s = NACH_K[decodeURIComponent(location.hash.slice(1))] || 1, W = WANDERUNG[s], S = STATIONEN[s], F = FUEHRER[s];
+  const s = NACH_K[decodeURIComponent(location.hash.slice(1))] || 1, W = WANDERUNG[s], S = STATIONEN[s], F = FUEHRER[s], ET = F ? F.etappen : ZIELE[s];   
   document.title = `${W.name} · Differentialgleichungen`;
   const vor = WANDERUNG[s - 1], nach = WANDERUNG[s + 1];
   document.getElementById("seite").innerHTML = `
@@ -229,19 +236,20 @@ function zeige() {
       <button data-auf="ausr"><span class="sq">&#xf6ec;</span><b>Ausrüstung</b></button>
       <a class="aus" aria-disabled="true"><span class="sq">&#xf058;</span><b>Lösungen</b><small>folgt</small></a>
     </div></div>
-    <div class="ausschnitt"><iframe id="ausschnitt" title="Ausschnitt der Karte: ${W.name}" src="index.html?ausschnitt=${s}${F && FARBIG ? "&farben=" + F.etappen.map(e => e.f).join(",") : ""}" scrolling="no"></iframe></div>
+    <div class="ausschnitt"><iframe id="ausschnitt" title="Ausschnitt der Karte: ${W.name}" src="index.html?ausschnitt=${s}${ET && FARBIG ? "&farben=" + ET.map(e => e.f).join(",") : ""}" scrolling="no"></iframe></div>
     <div class="unten">
       <div class="wege">${s < 4 ? DREI.map(([t, mit, ic, satz, los, href], i) => `
-        <div class="weg ${href ? "" : "folgt"}"><div class="oben"><span class="sq">${ic}</span><div><h4>${t}</h4><div class="mit">${mit}</div></div></div>
-          <p>${satz}</p><button class="wie" data-weg="${i}">Wie geht das?</button><a class="los" ${href ? `href="${href}" target="_blank" rel="noopener"` : ""}>${los}</a></div>`).join("") : `
-        <div class="weg folgt"><div class="oben"><span class="sq">&#xf02d;</span><div><h4>Wandermappe</h4><div class="mit">alle Etappen als PDF</div></div></div>
-          <p>Was beim Gipfelweg hier steht, ist noch offen.</p><a class="los">PDF öffnen</a></div>`}
+        <div class="weg ${href ? "" : "folgt"}"><div class="oben"><span class="sq">${ic}</span><h4>${t}</h4></div>
+          <div class="zeile"><div class="mit">${mit}</div><button class="wie" data-weg="${i}">Wie geht das?</button></div>
+          <p>${satz}</p><a class="los" ${href ? `href="${href}" target="_blank" rel="noopener"` : ""}>${los}</a></div>`).join("") : `
+        <div class="weg folgt"><div class="oben"><span class="sq">&#xf02d;</span><h4>Wandermappe</h4></div>
+          <div class="zeile"><div class="mit">alle Etappen als PDF</div></div><a class="los">PDF öffnen</a></div>`}
       </div>
       ${huetteKasten(s)}
     </div>`;
   const auf = {
     weg: () => F ? fenster("Der Weg", `<p style="margin:0 0 .7rem">${faden(F.faden)}</p><ul class="etl">${F.etappen.map((e, i) => `<li style="--c:${ef(e.f)}">${ering(e.f, i + 1)}<div><b>${esc(W.etappen[i])}</b><p>${esc(e.satz)}</p></div></li>`).join("")}</ul>`, "&#xf4d7;", `${W.name} · ${F.dauer}`) : fenster("Der Weg", "<p><i>folgt</i></p>", "&#xf4d7;"),
-    ziel: () => F && fenster("Am Ziel können Sie …", `<ul class="etl">${F.etappen.map((e, i) => `<li style="--c:${ef(e.f)}">${ering(e.f, i + 1)}<div><p class="zielart">${art(e.f)}</p><p>${esc(e.ziel)}</p>${e.ziel2 ? `<p class="zielart zweit">${art(e.ziel2.f)}</p><p>${esc(e.ziel2.text)}</p>` : ""}</div></li>`).join("")}</ul>`, "&#xf11e;", "nach jeder Etappe"),
+    ziel: () => ET && fenster("Am Ziel können Sie …", `<ul class="etl">${ET.map((e, i) => `<li style="--c:${ef(e.f)}">${ering(e.f, i + 1)}<div><p class="zielart">${art(e.f)}</p><p>${esc(e.ziel)}</p>${e.ziel2 ? `<p class="zielart zweit">${art(e.ziel2.f)}</p><p>${esc(e.ziel2.text)}</p>` : ""}</div></li>`).join("")}</ul>`, "&#xf11e;", "nach jeder Etappe"),
     ausr: () => F && fenster("Ausrüstung", `<div class="drei"><div><h4>Mitbringen</h4><ul>${F.mit.map(x => `<li>${x}</li>`).join("")}</ul></div><div><h4>Neu dazu</h4><ul>${F.neu.map(x => `<li>${x}</li>`).join("")}</ul></div><div><h4>Und dann?</h4>${esc(F.weiter)}</div></div><p class="klein">Mehr unter <a href="ausruestung.html">Ausrüstung</a>.</p>`, "&#xf6ec;", "was Sie unterwegs einpacken"),
     videos: () => F && fenster("Videos", `<ul class="etl">${F.etappen.map((e, i) => `<li style="--c:${ef(e.f)}">${ering(e.f, i + 1)}<div><b>${esc(W.etappen[i])}</b><a class="video" href="${e.video}" target="_blank" rel="noopener">auf YouTube ansehen</a></div></li>`).join("")}</ul>`, "&#xf008;", W.name),
     huette: () => huetteFenster(s),
