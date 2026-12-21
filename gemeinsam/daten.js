@@ -2,11 +2,11 @@
 var STATIONEN = {
   1: { name: "Aufstellen und einordnen", kurz: "Aufstellen, einordnen", frage: "Wie wird aus einer Situation eine Gleichung?", f: "gV", tag: "Di 30.3.", tagLang: "Dienstag, 30. März",
        teich: "Teich: Gleichung aufstellen", projekt: "Situation und Frage, Gleichung aufstellen" },
-  2: { name: "Sehen und annähern", kurz: "Sehen, annähern", frage: "Was weiss man über die Lösung, bevor man sie hat?", f: "gT", tag: "Mi 31.3.", tagLang: "Mittwoch, 31. März",
+  2: { name: "Skizzieren und annähern", kurz: "Skizzieren, annähern", frage: "Was weiss man über die Lösung, bevor man sie hat?", f: "gT", tag: "Mi 31.3.", tagLang: "Mittwoch, 31. März",
        teich: "Teich: Richtungsfeld und Polygonzug", projekt: "Erwartung aus dem Richtungsfeld, Polygonzug" },
-  3: { name: "Lösen und wählen", kurz: "Lösen, wählen", frage: "Welches Verfahren trägt?", f: "gE", tag: "Do 1.4.", tagLang: "Donnerstag, 1. April",
+  3: { name: "Lösen und prüfen", kurz: "Lösen, prüfen", frage: "Welches Verfahren trägt?", f: "gE", tag: "Do 1.4.", tagLang: "Donnerstag, 1. April",
        teich: "Teich: exakt lösen", projekt: "exakt lösen, Probe" },
-  4: { name: "Festigen und Ausblick", kurz: "Festigen, Ausblick", frage: "Kann ich es selbst lösen? Und was kommt danach?", f: "gL", tag: "Fr 2.4.", tagLang: "Freitag, 2. April",
+  4: { name: "Festigen und weiterdenken", kurz: "Festigen, weiterdenken", frage: "Kann ich es selbst lösen? Und was kommt danach?", f: "gL", tag: "Fr 2.4.", tagLang: "Freitag, 2. April",
        teich: "", projekt: "vergleichen und antworten" },
 };
 var WEGE = {
@@ -70,5 +70,5 @@ var ENTZERRT = [
   { nr: "7–9", von: "2027-04-26", bis: "2027-05-14", s: 3, ziel: "Hütte 3 bis Fr 14.5.",
     hinweis: "In Hütte 3 ist Meilenstein 3." },
   { nr: "10–12", von: "2027-05-17", bis: "2027-06-04", s: 4, ziel: "Hütte 4 bis Fr 28.5.",
-    hinweis: "Wiederholen, dann die Prüfungsetappe «Selbst lösen». In Hütte 4 wird das eigene Projekt fertig. Woche 12: Präsentation und Weitblick. Mo 17.5. ist Pfingstmontag." },
+    hinweis: "Wiederholen, dann die Prüfungsetappe «Selbst lösen». In Hütte 4 wird das eigene Projekt fertig. Woche 12: Präsentation und Gipfelblick. Mo 17.5. ist Pfingstmontag." },
 ];
