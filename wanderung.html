@@ -70,8 +70,9 @@ dialog.fenster a { color: var(--weg-tief); }
 .etl .ring.zahl { font: 700 1.35rem/1 var(--hand); padding-top: .1rem; }
 .art { display: inline-flex; align-items: center; gap: .3rem; color: var(--tinte); background: color-mix(in srgb, var(--a) 22%, #fff); border-left: 3px solid var(--a); border-radius: .2rem; padding: 0 .4rem; font-size: .78rem; font-weight: 500; }
 .art .fa { font-size: .8rem; }
-.etl p.zielart { margin: 0 0 .05rem; }
-.etl p.zielart.zweit { margin-top: .4rem; }   
+.etl p.zielart, .fi p.zielart { margin: 0 0 .05rem; }
+.fi p.zielart + p { margin: 0; }
+.etl p.zielart.zweit, .fi p.zielart.zweit { margin-top: .4rem; }   
 .etl b { display: block; font: 700 1.2rem/1.1 var(--hand); }
 .etl b i { font-style: normal; color: var(--c); margin-right: .3rem; }
 .etl p { margin: .1rem 0 0; font-size: .9rem; }
@@ -151,7 +152,7 @@ const ICON = { fach: "\uf02b", zugang: "\uf06e", beweis: "\uf0eb", aktion: "\uf4
 const KNAME = { fach: "definieren", zugang: "darstellen", beweis: "begründen", aktion: "anwenden", didaktik: "reflektieren" };
 const css = n => getComputedStyle(document.documentElement).getPropertyValue("--" + n).trim();
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-const FARBIG = new URLSearchParams(location.search).get("farben") !== "0";
+const FARBIG = new URLSearchParams(location.search).get("farben") === "1";
 const ef = f => FARBIG ? css(f) : css("weg");
 const ering = (f, n) => `<span class="ring zahl">${n}</span>`;
 const art = f => `<span class="art" style="--a:${css(f)}"><span class="fa">${ICON[f]}</span>${KNAME[f]}</span>`;
@@ -164,6 +165,7 @@ function fenster(titel, html, icon, unter, farbe) {
   d.querySelector("h3").innerHTML = titel + (unter ? `<small>${unter}</small>` : "");
   d.querySelector(".fi").innerHTML = html; if (!d.open) d.showModal();
 }
+const zielListe = e => `<p class="zielart">${art(e.f)}</p><p>${esc(e.ziel)}</p>${e.ziel2 ? `<p class="zielart zweit">${art(e.ziel2.f)}</p><p>${esc(e.ziel2.text)}</p>` : ""}`;
 const faden = t => esc(t).replace(/\[\[(\w+):(\d)\]\]/g, (m, f, n) => `<span class="nr" style="--c:${ef(f)}">${n}</span>`);
 function etappenSatz(F, n) {
   const s = F.faden.match(/[^.?!]+[.?!]+/g) || [], hat = (x, m) => new RegExp(`\\[\\[\\w+:${m}\\]\\]`).test(x);
@@ -173,14 +175,12 @@ function etappenSatz(F, n) {
 }
 function etappeFenster(s, n) {
   const F = FUEHRER[s], W = WANDERUNG[s], name = W.etappen[n - 1];
-  const z = !F && ZIELE[s] && ZIELE[s][n - 1];
-  if (z) return fenster(esc(name), `<p style="margin:0"><b>Am Ende der Etappe</b> können Sie ${esc(z.ziel)}</p><p class="klein">Die Beschreibung der Etappe folgt.</p>`,
-    ICON[z.f], `Etappe ${n} · ${KNAME[z.f]}`, FARBIG ? css(z.f === "beweis" ? "beweis-text" : z.f) : "");
-  if (!F) return fenster(esc(name), "<p style='margin:0'><i>Die Seite folgt.</i></p>", "", `Etappe ${n}`);
-  const e = F.etappen[n - 1];
-  fenster(esc(name), `<p style="margin:0">${etappenSatz(F, n)}</p>
-    <p class="klein"><b>Am Ende der Etappe</b> können Sie ${esc(e.ziel)}</p>`,
-    ICON[e.f], `Etappe ${n} · ${KNAME[e.f]}`, FARBIG ? css(e.f === "beweis" ? "beweis-text" : e.f) : "");
+  const e = F ? F.etappen[n - 1] : ZIELE[s] && ZIELE[s][n - 1];
+  if (!e) return fenster(esc(name), "<p style='margin:0'><i>Die Seite folgt.</i></p>", "", `Etappe ${n}`);
+  const ban = FARBIG ? css(e.f === "beweis" ? "beweis-text" : e.f) : "";
+  fenster(esc(name), `<p style="margin:0">${F ? etappenSatz(F, n) : "<i>Die Beschreibung der Etappe folgt.</i>"}</p>
+    <p class="klein" style="margin:.7rem 0 .2rem"><b>Am Ende der Etappe können Sie …</b></p>${zielListe(e)}`,
+    FARBIG ? ICON[e.f] : "&#xf11e;", FARBIG ? `Etappe ${n} · ${KNAME[e.f]}` : `Etappe ${n}`, ban);
 }
 const HUT = {
   meilenstein: ["&#xf024;", "Meilenstein", "In der Gruppe, nach Etappe 3 oder nach Etappe 4."],
@@ -249,7 +249,7 @@ function zeige() {
     </div>`;
   const auf = {
     weg: () => F ? fenster("Der Weg", `<p style="margin:0 0 .7rem">${faden(F.faden)}</p><ul class="etl">${F.etappen.map((e, i) => `<li style="--c:${ef(e.f)}">${ering(e.f, i + 1)}<div><b>${esc(W.etappen[i])}</b><p>${esc(e.satz)}</p></div></li>`).join("")}</ul>`, "&#xf4d7;", `${W.name} · ${F.dauer}`) : fenster("Der Weg", "<p><i>folgt</i></p>", "&#xf4d7;"),
-    ziel: () => ET && fenster("Am Ziel können Sie …", `<ul class="etl">${ET.map((e, i) => `<li style="--c:${ef(e.f)}">${ering(e.f, i + 1)}<div><p class="zielart">${art(e.f)}</p><p>${esc(e.ziel)}</p>${e.ziel2 ? `<p class="zielart zweit">${art(e.ziel2.f)}</p><p>${esc(e.ziel2.text)}</p>` : ""}</div></li>`).join("")}</ul>`, "&#xf11e;", "nach jeder Etappe"),
+    ziel: () => ET && fenster("Am Ziel können Sie …", `<ul class="etl">${ET.map((e, i) => `<li style="--c:${ef(e.f)}">${ering(e.f, i + 1)}<div>${zielListe(e)}</div></li>`).join("")}</ul>`, "&#xf11e;", "nach jeder Etappe"),
     ausr: () => F && fenster("Ausrüstung", `<div class="drei"><div><h4>Mitbringen</h4><ul>${F.mit.map(x => `<li>${x}</li>`).join("")}</ul></div><div><h4>Neu dazu</h4><ul>${F.neu.map(x => `<li>${x}</li>`).join("")}</ul></div><div><h4>Und dann?</h4>${esc(F.weiter)}</div></div><p class="klein">Mehr unter <a href="ausruestung.html">Ausrüstung</a>.</p>`, "&#xf6ec;", "was Sie unterwegs einpacken"),
     videos: () => F && fenster("Videos", `<ul class="etl">${F.etappen.map((e, i) => `<li style="--c:${ef(e.f)}">${ering(e.f, i + 1)}<div><b>${esc(W.etappen[i])}</b><a class="video" href="${e.video}" target="_blank" rel="noopener">auf YouTube ansehen</a></div></li>`).join("")}</ul>`, "&#xf008;", W.name),
     huette: () => huetteFenster(s),

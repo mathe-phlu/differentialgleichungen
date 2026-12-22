@@ -682,7 +682,7 @@ function reiter() {
   document.getElementById("tabs").innerHTML = L.map((e, i) => {
     const s = e.s || 0, W = WANDERUNG[s];
     const wann = !s ? (ent ? "vor dem Semester" : "vor der Blockwoche") : ent ? `Wochen ${e.nr}` : `Tag ${s} · ${STATIONEN[s].tag}`;
-    const name = !s ? "<b>Aufwärmen</b>" : `<a href="wanderung.html#${W.k}">${W.name}<span class="fa">&#xf35d;</span></a>`;
+    const name = !s ? "<b>Aufwärmen</b>" : `<b>${W.name}</b>`;
     return `<div class="tab ${i === idx ? "an" : ""}" data-i="${i}" role="button" tabindex="0" style="${s ? `--rf:${css("g" + ["", "V", "T", "E", "L"][s] + "t")}` : ""}"><span class="wann">${wann}</span>${name}</div>`;
   }).join("");
   document.querySelectorAll("#tabs .tab").forEach(t => {
