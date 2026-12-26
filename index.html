@@ -69,7 +69,7 @@ main > .gelaende { align-self: start; width: calc(min(100vw, 78rem) - 26.2rem); 
 #karte .aufbrett { font: 700 35px var(--hand); fill: #3d2a0f; text-anchor: start; dominant-baseline: central; pointer-events: none; }
 #karte .aufbrett.klein { font-size: 28px; text-anchor: middle; }
 #karte .brettnr { fill: #3d2a0f; }
-#karte .brettzahl { font: 700 23px var(--hand); fill: #fff; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+#karte .brettzahl { font: 700 30px var(--hand); fill: #fff; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 #karte .schild-link:hover image, #karte .schild-link:focus image { filter: brightness(1.1) saturate(1.1); }
 #karte .schild-link:focus { outline: none; }
 #karte .schild.aktiv image { filter: brightness(.52) saturate(1.15); }
@@ -261,8 +261,8 @@ for (const s of [0, 1, 2, 3, 4]) {
     transform: `translate(${x} ${y}) scale(${WEISERMASS}) translate(${-x} ${-y})` }, flaechenG);
   el("image", { href: `gemeinsam/bilder/schild-${datei}.png?v=2`, x: x - mx, y: y - my, width: b, height: h }, g);
   const l = x + tx - tw / 2;   
-  if (s) { el("circle", { cx: l + 10, cy: y + ty, r: 14, class: "brettnr" }, g); el("text", { x: l + 10, y: y + ty + 1, class: "brettzahl" }, g).textContent = s; }
-  el("text", s ? { x: l + 38, y: y + ty, class: "aufbrett" } : { x: x + tx, y: y + ty, class: "aufbrett klein" }, g).textContent = s ? WANDERUNG[s].name : "Aufwärmphase";
+  if (s) { el("circle", { cx: l + 8, cy: y + ty, r: 18, class: "brettnr" }, g); el("text", { x: l + 8, y: y + ty + 1, class: "brettzahl" }, g).textContent = s; }
+  el("text", s ? { x: l + 41, y: y + ty, class: "aufbrett" } : { x: x + tx, y: y + ty, class: "aufbrett klein" }, g).textContent = s ? WANDERUNG[s].name : "Aufwärmphase";
   if (NAV) {   
     g.classList.add("schild-link"); g.setAttribute("role", "link"); g.setAttribute("tabindex", 0);
     el("title", {}, g).textContent = s ? "Zur Wanderung " + WANDERUNG[s].name : "Zur Aufwärmphase";

@@ -48,9 +48,11 @@ h2.hand { margin: 0 0 .4rem; font: 700 1.6rem/1.1 var(--hand); color: var(--weg)
 .weg .los { border-radius: 0 !important; }
 .kopf.schmal .innen { padding-top: 0; padding-bottom: 0; gap: 0 1.5rem; }
 .kopf .wimmel { flex: none; width: 22rem; height: 4.6rem; margin-right: -15.5rem;
-  background: url(bilder/kopf-gelaende.jpg) left center / auto 100% no-repeat;
+  background: url(bilder/kopf-huette.jpg?v=3) left center / auto 100% no-repeat;
   -webkit-mask-image: linear-gradient(90deg, #000 30%, rgba(0,0,0,.35) 62%, transparent 92%);
           mask-image: linear-gradient(90deg, #000 30%, rgba(0,0,0,.35) 62%, transparent 92%); }
 .kopf .titel-k { position: relative; }
 .kopf.schmal h1 { font: 700 2.5rem/1 var(--hand); color: var(--weg-tief); text-shadow: 0 0 .6rem #fff, 0 0 .3rem #fff, 0 0 .15rem #fff; }
-@media (max-width: 40rem) { .kopf.schmal h1 { font-size: 1.45rem; } .kopf .wimmel { width: 11rem; margin-right: -12rem; } .kopf.schmal nav { margin: .3rem 0 .45rem; } }   
+@media (max-width: 46rem) { .kopf.schmal h1 { font-size: min(2.5rem, calc((100vw - 12.2rem) / 12.6)); } .kopf.schmal nav { margin: .4rem 0 .45rem; } }
+@media (max-width: 30rem) { .kopf .wimmel { width: 100%; height: 6.4rem; margin: 0 0 -1.75rem; } .kopf.schmal h1 { font-size: 1.5rem; }
+  .kopf .titel-k { padding-left: .5rem; } }
