@@ -47,6 +47,7 @@ table.bw .leise { color: var(--grau); }
 .legende span::before { content: ""; display: inline-block; width: 1.1rem; height: .7rem; margin-right: .35rem; vertical-align: -1px; border: 1px solid #E2DED6; background: #fff; }
 .legende .l-pj::before { border: 1px dashed #CFC6B6; }
 .legende .l-fest::before { border: 1px solid var(--weg); }
+@media (max-width: 60rem) { main.unter { grid-template-columns: minmax(0, 1fr); } main.unter > * { min-width: 0; overflow-x: auto; } table.fp { min-width: 44rem; } }
 </style>
 </head>
 <body style="--a:#A6083D">
@@ -68,7 +69,7 @@ table.bw .leise { color: var(--grau); }
     <button data-v="semester" aria-pressed="true"><span class="fa">&#xf4d7;</span><span>Entzerrt<small>über das Semester</small></span></button>
     <button data-v="block" aria-pressed="false"><span class="fa">&#xf073;</span><span>Blockwoche<small>Di 30.3. bis Fr 2.4.</small></span></button>
   </div>
-  <a class="knopf karte-k" href="../index.html"><span class="fa">&#xf279;</span>Auf der Karte ansehen</a>
+  <a class="knopf karte-k" href="../index.html"><span class="fa">&#xf279;</span>Im Gelände ansehen</a>
 </nav>
 <div class="blatt">
 

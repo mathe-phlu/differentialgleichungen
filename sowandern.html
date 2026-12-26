@@ -9,11 +9,11 @@
 html, body { height: 100%; }
 body { display: flex; flex-direction: column; }
 .buehne { flex: 1; min-height: 0; position: relative; overflow: hidden; }
-.blatt { position: absolute; inset: 0; padding: 1rem 1.5rem .5rem; max-width: 78rem; margin: 0 auto; display: flex; flex-direction: column; overflow: auto;
+.blatt { position: absolute; inset: 0; padding: 1.7rem 1.5rem .5rem; max-width: 78rem; margin: 0 auto; display: flex; flex-direction: column; overflow: auto;
   transition: transform .35s ease, opacity .35s ease; }
 .blatt[data-lage="links"] { transform: translateX(-6%); opacity: 0; pointer-events: none; }
 .blatt[data-lage="rechts"] { transform: translateX(6%); opacity: 0; pointer-events: none; }
-.blatt h2 { display: flex; align-items: center; gap: .7rem; margin: 0 0 .25rem; font: 700 2.2rem/1 var(--hand); color: var(--weg); }
+.blatt h2 { display: flex; align-items: center; gap: .7rem; margin: 0 0 .6rem; font: 700 2.5rem/1 var(--hand); color: var(--tinte); }   
 .lead-z { display: flex; align-items: flex-start; gap: 1rem; }
 .lead-z .lead { flex: 1; }
 .lead-z .film { margin-left: auto; }
@@ -34,7 +34,7 @@ a.film:hover { border-color: var(--weg); background: var(--weg-hell); }
 .punkte button[aria-current] { background: var(--weg); border-color: var(--weg); color: #fff; }
 .wege { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); column-gap: 1.1rem; }
 .weg { grid-row: span 4; display: grid; grid-template-rows: subgrid; border: 1px solid var(--weg-rand); border-radius: .7rem; background: #fff; padding: .8rem 1.1rem .75rem; }
-.weg .kopf { display: flex; align-items: center; justify-content: flex-start; gap: .7rem; }   
+.weg .kopf { display: flex; align-items: center; justify-content: flex-start; gap: .7rem; padding-bottom: .6rem; }   
 .weg .kopf .sq { flex: none; width: 2.6rem; height: 2.6rem; font-size: 1.25rem; border-radius: .5rem; }
 .weg h3 { margin: 0; text-align: left; font: 700 1.6rem/1.05 var(--hand); color: var(--weg-tief); white-space: nowrap; }
 .weg .mit { display: inline-block; margin-top: .3rem; font-size: .72rem; line-height: 1.2; color: var(--weg-tief); background: #f6f1e7; border: 1px solid var(--weg-rand); border-radius: .35rem; padding: .2rem .45rem; white-space: nowrap; }   
@@ -54,8 +54,8 @@ a.film:hover { border-color: var(--weg); background: var(--weg-hell); }
 .farbe .pack { font-size: .82rem; color: var(--grau); border-top: 1px dashed var(--weg-rand); padding-top: .4rem; }
 .farbe .pack b { color: var(--c); font-weight: 500; }
 .unten2 { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem; align-items: center; margin-top: 1.2rem; font-size: .92rem; }
-.akarte { background: #fff; border: 1px solid var(--weg-rand); border-left: 4px solid var(--fach); border-radius: .2rem; padding: .4rem .8rem .5rem; font-size: .85rem; min-width: 12rem; }
-.akarte .art { color: var(--fach); font-size: .8rem; }
+.akarte { background: #fff; border: 1px solid var(--weg-rand); border-left: 4px solid var(--zugang); border-radius: .2rem; padding: .4rem .8rem .5rem; font-size: .85rem; min-width: 12rem; }
+.akarte .art { color: var(--zugang); font-size: .8rem; }
 .akarte b { display: block; font-size: 1rem; }
 .akarte .wo { color: var(--grau); }
 .neu { display: inline-block; background: var(--weg); color: #fff; font-size: .7rem; font-weight: 500; padding: 0 .35rem; border-radius: .15rem; }
@@ -86,7 +86,9 @@ a.film:hover { border-color: var(--weg); background: var(--weg-hell); }
 .ziel-bsp li { display: flex; gap: .5rem; align-items: center; }
 .ziel-bsp .box { width: 1rem; height: 1rem; border: 1.5px solid var(--weg); border-radius: .15rem; flex: none; }
 .ziel-bsp .zur { margin-left: auto; color: var(--weg); font-size: .8rem; }
-.farben.vier { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 46rem) { .wege, .zwei, .unten2, .arten, .schilder, .farben { grid-template-columns: minmax(0, 1fr); } .wege { row-gap: .9rem; grid-template-rows: none; }
+  .weg h3, .weg .mit { white-space: normal; } .blatt { padding-left: 1rem; padding-right: 1rem; } }
+@media (max-width: 46rem) { .leiste { flex-wrap: wrap; gap: .4rem; } .leiste > :not(.pfeil) { order: -1; flex: 1 0 100%; flex-wrap: wrap; justify-content: center; min-width: 0; } }
 </style>
 </head>
 <body>
@@ -99,7 +101,7 @@ a.film:hover { border-color: var(--weg); background: var(--weg-hell); }
       <h1><a href="index.html">Differentialgleichungen</a></h1>
     </div>
     <nav aria-label="Nachschlagen">
-      <a href="index.html"><span class="fa">&#xf279;</span>Karte</a>
+      <a href="index.html"><span class="fa">&#xf279;</span>Gelände</a>
       <a href="sowandern.html" aria-current="page"><span class="fa">&#xf14e;</span>So wandern Sie</a>
       <a href="ausruestung.html"><span class="fa">&#xf6ec;</span>Ausrüstung</a>
       <a href="ortslexikon.html"><span class="fa">&#xf3c5;</span>Ortslexikon</a>
@@ -133,7 +135,7 @@ a.film:hover { border-color: var(--weg); background: var(--weg-hell); }
           <div class="fakten"><span class="fa">&#xf4fc;</span><span><b>Passt, wenn Sie</b>beim Ableiten oder Integrieren unsicher sind und auffrischen möchten.</span></div>
         </div>
       </div>
-      <div class="rahmen"><span class="fa">&#xf279;</span><span>Auf der <b>Karte</b> sehen Sie die ganze Tour. Rechts daneben steht der Fahrplan: Blockwoche oder entzerrt, mit allem, was an einem Tag oder in einer Woche dran ist.</span></div>
+      <div class="rahmen"><span class="fa">&#xf279;</span><span>Im <b>Gelände</b> sehen Sie die ganze Tour. Rechts daneben steht der Fahrplan: Blockwoche oder entzerrt, mit allem, was an einem Tag oder in einer Woche dran ist.</span></div>
     </div>
   </section>
 
@@ -157,13 +159,14 @@ a.film:hover { border-color: var(--weg); background: var(--weg-hell); }
 
   <section class="blatt" id="b3" aria-label="Unterwegs">
     <h2>Unterwegs: Etappen, Farben und Ausrüstung</h2>
-    <p class="lead">Die Farbe einer Etappe zeigt, woran Sie im Kern arbeiten. Unterwegs packen Sie Ausrüstung ein, die Sie später weiterverwenden.</p>
+    <p class="lead">Jede Etappe hat ein oder zwei Ziele. Die Farbe eines Ziels zeigt, woran Sie arbeiten. Unterwegs packen Sie Ausrüstung ein, die Sie später weiterverwenden.</p>
     <div class="rest">
-      <div class="farben vier">
+      <div class="farben">
         <div class="farbe" style="--c:var(--fach)"><span class="kz fa">&#xf02b;</span><h3>definieren</h3><p>Begriffe genau fassen: Was ist eine Differentialgleichung, was eine Lösung?</p></div>
         <div class="farbe" style="--c:var(--zugang)"><span class="kz fa">&#xf06e;</span><h3>darstellen</h3><p>Gleichungen und Lösungen zeigen: im Wirkungsdiagramm, im Richtungsfeld, als Kurvenschar.</p></div>
         <div class="farbe" style="--c:var(--beweis)"><span class="kz fa">&#xf0eb;</span><h3 style="color:var(--beweis-text)">begründen</h3><p>Zeigen, warum ein Weg trägt und wann er nicht mehr trägt.</p></div>
         <div class="farbe" style="--c:var(--aktion)"><span class="kz fa">&#xf44b;</span><h3>anwenden</h3><p>Rechnen und lösen: simulieren, Schritt für Schritt annähern, exakt lösen.</p></div>
+        <div class="farbe" style="--c:var(--didaktik)"><span class="kz fa">&#xf002;</span><h3>reflektieren</h3><p>Wege vergleichen und überlegen, wann welcher trägt.</p></div>
       </div>
       <div class="unten2">
         <div>Welche Ausrüstung Sie einpacken, zeigt jede Wanderung auf ihrer ersten Seite, neben dem Vorwissen, das Sie mitbringen. Was <span class="neu">neu</span> ist, ist markiert. Auf der Seite <b>Ausrüstung</b> steht jedes Stück mit einer kurzen Erklärung und mit den Stellen, an denen es wiederkommt. Die Begriffe jeder Wanderung stehen im <b>Ortslexikon</b>.</div>

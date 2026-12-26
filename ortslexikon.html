@@ -8,10 +8,10 @@
 <style>
 html, body { height: 100%; }
 body { display: flex; flex-direction: column; }
-main { flex: 1; min-height: 0; max-width: 78rem; width: 100%; margin: 0 auto; padding: 1rem 1.5rem 1.2rem;
+main { flex: 1; min-height: 0; max-width: 78rem; width: 100%; margin: 0 auto; padding: 1.7rem 1.5rem 1rem;
   display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.6rem; }
 .orte { display: flex; flex-direction: column; min-height: 0; }
-.orte h2 { margin: 0 0 .6rem; font: 700 2.1rem/1 var(--hand); }
+.orte h2 { margin: 0 0 .8rem; font: 700 2.4rem/1 var(--hand); }   
 .suche { display: flex; align-items: center; gap: .4rem; background: #fff; border: 1px solid var(--weg-rand); padding: .3rem .55rem; margin-bottom: .7rem; border-radius: 2px; }
 .suche .fa { color: var(--weg); font-size: .8rem; }
 .suche input { border: 0; outline: 0; font: inherit; font-size: .9rem; width: 100%; background: none; }
@@ -63,6 +63,8 @@ dialog.fenster .zu { display: inline-flex; align-items: center; gap: .45rem; mar
 dialog.fenster .zu .kz { width: 1.4rem; height: 1.4rem; font-size: .7rem; }
 .m { font-style: italic; }
 @media (max-width: 62rem) { main { grid-template-columns: 1fr; } .begriffe { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 62rem) { main { grid-template-columns: minmax(0, 1fr); } .orte { min-width: 0; } .liste { columns: auto; } }
+@media (max-width: 40rem) { .ort h3 { font-size: 1.45rem; padding-left: .7rem; padding-right: .5rem; } }
 </style>
 </head>
 <body>
@@ -75,7 +77,7 @@ dialog.fenster .zu .kz { width: 1.4rem; height: 1.4rem; font-size: .7rem; }
       <h1><a href="index.html">Differentialgleichungen</a></h1>
     </div>
     <nav aria-label="Nachschlagen">
-      <a href="index.html"><span class="fa">&#xf279;</span>Karte</a>
+      <a href="index.html"><span class="fa">&#xf279;</span>Gelände</a>
       <a href="sowandern.html"><span class="fa">&#xf14e;</span>So wandern Sie</a>
       <a href="ausruestung.html"><span class="fa">&#xf6ec;</span>Ausrüstung</a>
       <a href="ortslexikon.html" aria-current="page"><span class="fa">&#xf3c5;</span>Ortslexikon</a>

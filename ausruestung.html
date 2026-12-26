@@ -8,11 +8,11 @@
 <style>
 html, body { height: 100%; }
 body { display: flex; flex-direction: column; }
-main { flex: 1; min-height: 0; max-width: 78rem; width: 100%; margin: 0 auto; padding: 1rem 1.5rem 1.2rem;
+main { flex: 1; min-height: 0; max-width: 78rem; width: 100%; margin: 0 auto; padding: 1.7rem 1.5rem 1rem;
   display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1.4rem; }
 .links { display: flex; flex-direction: column; min-height: 0; }
-.links h2 { margin: 0; font: 700 2.1rem/1 var(--hand); }
-.links .unter { color: var(--grau); margin: .45rem 0 1.3rem; max-width: 46rem; }
+.links h2 { margin: 0; font: 700 2.5rem/1 var(--hand); }   
+.links .unter { color: var(--grau); margin: .6rem 0 1.1rem; max-width: 46rem; }
 .arten { display: grid; gap: 1.05rem; }
 .art { --c: var(--weg); }
 .art h3 .gb { width: .9rem; height: .9rem; border-radius: 2px; background: var(--g); flex: none; }
@@ -60,7 +60,7 @@ main { flex: 1; min-height: 0; max-width: 78rem; width: 100%; margin: 0 auto; pa
       <h1><a href="index.html">Differentialgleichungen</a></h1>
     </div>
     <nav aria-label="Nachschlagen">
-      <a href="index.html"><span class="fa">&#xf279;</span>Karte</a>
+      <a href="index.html"><span class="fa">&#xf279;</span>Gelände</a>
       <a href="sowandern.html"><span class="fa">&#xf14e;</span>So wandern Sie</a>
       <a href="ausruestung.html" aria-current="page"><span class="fa">&#xf6ec;</span>Ausrüstung</a>
       <a href="ortslexikon.html"><span class="fa">&#xf3c5;</span>Ortslexikon</a>
@@ -71,7 +71,7 @@ main { flex: 1; min-height: 0; max-width: 78rem; width: 100%; margin: 0 auto; pa
 <main>
   <div class="links">
     <h2>Ausrüstung</h2>
-    <p class="unter">Was Sie unterwegs einpacken, geordnet nach der Wanderung, auf der es dazukommt. Die Farbe zeigt die Etappe: definieren, darstellen, begründen oder anwenden. Ein Klick zeigt das Stück mit Erklärung und wo es wiederkommt.</p>
+    <p class="unter">Was Sie unterwegs einpacken, geordnet nach der Wanderung, auf der es dazukommt. Die Farbe zeigt, wozu das Stück dient: definieren, darstellen, begründen oder anwenden. Ein Klick zeigt das Stück mit Erklärung und wo es wiederkommt.</p>
     <div class="arten" id="arten"></div>
   </div>
   <article class="eintrag" id="eintrag" aria-live="polite"></article>
